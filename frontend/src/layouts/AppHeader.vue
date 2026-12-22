@@ -11,16 +11,45 @@
       </RouterLink>
     </div>
     <div class="header__cart">
-      <RouterLink to="/cart" aria-label="Корзина">0 ₽</RouterLink>
+      <RouterLink to="/cart" :aria-label="'Корзина, ' + total + ' ₽'"
+        >{{ total }} ₽</RouterLink
+      >
     </div>
     <div class="header__user">
-      <RouterLink to="/login" class="header__login"
+      <template v-if="$route.name !== 'home'">
+        <RouterLink class="header__profile" to="/profile">
+          <picture>
+            <source
+              type="image/webp"
+              srcset="
+                @/assets/img/users/user5.webp    1x,
+                @/assets/img/users/user5@2x.webp 2x
+              "
+            />
+            <img
+              src="@/assets/img/users/user5.jpg"
+              srcset="@/assets/img/users/user5@2x.jpg"
+              alt="Василий Ложкин"
+              width="32"
+              height="32"
+            />
+          </picture>
+          <span>Василий Ложкин</span>
+        </RouterLink>
+        <RouterLink to="/" class="header__logout"
+          ><span>Выйти</span></RouterLink
+        >
+      </template>
+      <RouterLink v-else to="/login" class="header__login"
         ><span>Войти</span></RouterLink
       >
     </div>
   </header>
 </template>
 
+<script setup>
+import { total } from "@/mocks/cart";
+</script>
 <style lang="scss" scoped>
 @use "@/assets/scss/ds-system/ds";
 
@@ -118,6 +147,42 @@
   }
 }
 
+.header__profile img {
+  width: 32px;
+  height: 32px;
+  vertical-align: middle;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+.header__logout {
+  &::before {
+    display: inline-block;
+
+    width: 32px;
+    height: 32px;
+    margin-right: 8px;
+
+    content: "";
+    vertical-align: middle;
+
+    background: url(@/assets/img/login.svg) no-repeat center;
+    background-size: auto 50%;
+  }
+}
+
+@media (max-width: 640px) {
+  .header__user .header__profile span,
+  .header__logout::before {
+    display: none;
+  }
+  .header__user .header__profile,
+  .header__user .header__logout {
+    padding-inline: 4px;
+  }
+  .header__profile img {
+    margin-right: 0;
+  }
+}
 .header__login {
   &::after {
     display: inline-block;
@@ -148,6 +213,17 @@
   .header__user a {
     padding-right: 4px;
     padding-left: 8px;
+  }
+}
+@media (max-width: 380px) {
+  .header__cart a {
+    background-size: 21px 20px;
+    background-position: 4px center;
+    padding-inline: 30px 6px;
+    white-space: nowrap;
+  }
+  .header__login::after {
+    display: none;
   }
 }
 </style>
