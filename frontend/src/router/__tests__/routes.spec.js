@@ -1,0 +1,38 @@
+import { mount } from "@vue/test-utils";
+import { createMemoryHistory, createRouter } from "vue-router";
+import { it, expect } from "vitest";
+import App from "@/App.vue";
+import { routes } from "../index";
+
+it("меняет макет при переходе между главной, корзиной, входом и кабинетом", async () => {
+  const router = createRouter({ history: createMemoryHistory(), routes });
+  await router.push("/");
+  const app = mount(App, { global: { plugins: [router] } });
+  expect(app.get("h1").text()).toBe("Конструктор пиццы");
+  expect(app.get(".header__cart a").attributes("href")).toBe("/cart");
+  expect(app.get(".header__login").attributes("href")).toBe("/login");
+  for (const [path, title] of [
+    ["/cart", "Корзина"],
+    ["/login", "Авторизуйтесь на сайте"],
+    ["/user", "Мои данные"],
+    ["/orders", "История заказов"],
+    ["/profile", "Мои данные"],
+    ["/user/orders", "История заказов"],
+    ["/user/profile", "Мои данные"],
+    ["/missing", "Конструктор пиццы"],
+  ]) {
+    await router.push(path);
+    expect(app.get("h1").text()).toBe(title);
+    expect(app.findAll(".header")).toHaveLength(path === "/login" ? 0 : 1);
+    expect(app.find(".layout__sidebar").exists()).toBe(
+      [
+        "/user",
+        "/profile",
+        "/orders",
+        "/user/profile",
+        "/user/orders",
+      ].includes(path),
+    );
+  }
+  app.unmount();
+});
