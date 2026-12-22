@@ -1,6 +1,6 @@
 <template>
   <main class="content">
-    <form action="#" method="post">
+    <form @submit.prevent>
       <div class="content__wrapper">
         <h1 class="title title--big">Конструктор пиццы</h1>
 
@@ -8,24 +8,7 @@
           <div class="sheet">
             <h2 class="title title--small sheet__title">Выберите тесто</h2>
 
-            <div class="sheet__content dough">
-              <label
-                v-for="dough in doughItems"
-                :key="dough.id"
-                class="dough__input"
-                :class="`dough__input--${dough.value}`"
-              >
-                <input
-                  type="radio"
-                  name="dough"
-                  :value="dough.value"
-                  class="visually-hidden"
-                  :checked="dough.value === 'light'"
-                />
-                <b>{{ dough.name }}</b>
-                <span>{{ dough.description }}</span>
-              </label>
-            </div>
+            <DoughSelector v-model="pizza.doughId" :items="doughItems" />
           </div>
         </div>
 
@@ -33,23 +16,7 @@
           <div class="sheet">
             <h2 class="title title--small sheet__title">Выберите размер</h2>
 
-            <div class="sheet__content diameter">
-              <label
-                v-for="size in sizeItems"
-                :key="size.id"
-                class="diameter__input"
-                :class="`diameter__input--${size.value}`"
-              >
-                <input
-                  type="radio"
-                  name="diameter"
-                  :value="size.value"
-                  class="visually-hidden"
-                  :checked="size.value === 'normal'"
-                />
-                <span>{{ size.name }}</span>
-              </label>
-            </div>
+            <DiameterSelector v-model="pizza.sizeId" :items="sizeItems" />
           </div>
         </div>
 
@@ -60,67 +27,12 @@
             </h2>
 
             <div class="sheet__content ingredients">
-              <div class="ingredients__sauce">
-                <p>Основной соус:</p>
-
-                <label
-                  v-for="sauce in sauceItems"
-                  :key="sauce.id"
-                  class="radio ingredients__input"
-                >
-                  <input
-                    type="radio"
-                    name="sauce"
-                    class="visually-hidden"
-                    :value="sauce.value"
-                    :checked="sauce.value === 'tomato'"
-                  />
-                  <span>{{ sauce.name }}</span>
-                </label>
-              </div>
-
-              <div class="ingredients__filling">
-                <p>Начинка:</p>
-
-                <ul class="ingredients__list">
-                  <li
-                    v-for="ingredient in ingredientItems"
-                    :key="ingredient.id"
-                    class="ingredients__item"
-                  >
-                    <span
-                      class="filling"
-                      :class="`filling--${ingredient.value}`"
-                    >
-                      {{ ingredient.name }}
-                    </span>
-                    <div class="counter counter--orange ingredients__counter">
-                      <button
-                        type="button"
-                        class="counter__button counter__button--minus"
-                        :aria-label="`Уменьшить количество порций: ${ingredient.name}`"
-                        disabled
-                      >
-                        <span class="visually-hidden">Меньше</span>
-                      </button>
-                      <input
-                        type="text"
-                        name="counter"
-                        class="counter__input"
-                        :aria-label="`Количество порций: ${ingredient.name}`"
-                        value="0"
-                      />
-                      <button
-                        type="button"
-                        class="counter__button counter__button--plus"
-                        :aria-label="`Увеличить количество порций: ${ingredient.name}`"
-                      >
-                        <span class="visually-hidden">Больше</span>
-                      </button>
-                    </div>
-                  </li>
-                </ul>
-              </div>
+              <SauceSelector v-model="pizza.sauceId" :items="sauceItems" />
+              <IngredientsSelector
+                :items="pizza.ingredients"
+                @add="addIngredient"
+                @remove="removeIngredient"
+              />
             </div>
           </div>
         </div>
@@ -129,25 +41,25 @@
           <label class="input">
             <span class="visually-hidden">Название пиццы</span>
             <input
+              v-model="pizza.name"
               type="text"
               name="pizza_name"
               placeholder="Введите название пиццы"
             />
           </label>
 
-          <div class="content__constructor">
-            <div class="pizza pizza--foundation--big-tomato">
-              <div class="pizza__wrapper">
-                <div class="pizza__filling pizza__filling--ananas"></div>
-                <div class="pizza__filling pizza__filling--bacon"></div>
-                <div class="pizza__filling pizza__filling--cheddar"></div>
-              </div>
-            </div>
-          </div>
-
+          <PizzaConstructor
+            class="content__constructor"
+            :dough="dough.value"
+            :sauce="sauce.value"
+            :fillings="fillings"
+            @add="addIngredient"
+          />
           <div class="content__result">
-            <p>Итого: 0 ₽</p>
-            <button type="button" class="button" disabled>Готовьте!</button>
+            <p aria-live="polite">Итого: {{ price }} ₽</p>
+            <button type="button" class="button" :disabled="!canSubmit">
+              Готовьте!
+            </button>
           </div>
         </div>
       </div>
@@ -156,6 +68,13 @@
 </template>
 
 <script setup>
+import { computed, reactive } from "vue";
+import DoughSelector from "@/modules/constructor/DoughSelector.vue";
+import DiameterSelector from "@/modules/constructor/DiameterSelector.vue";
+import SauceSelector from "@/modules/constructor/SauceSelector.vue";
+import IngredientsSelector from "@/modules/constructor/IngredientsSelector.vue";
+import PizzaConstructor from "@/modules/constructor/PizzaConstructor.vue";
+import { MAX_PORTIONS } from "@/modules/constructor/constants";
 import doughJSON from "@/mocks/dough.json";
 import sizesJSON from "@/mocks/sizes.json";
 import saucesJSON from "@/mocks/sauces.json";
@@ -176,11 +95,51 @@ const doughItems = normalizeOptions(doughJSON, doughValues);
 const sizeItems = normalizeOptions(sizesJSON, sizeValues);
 const sauceItems = normalizeOptions(saucesJSON, sauceValues);
 const ingredientItems = normalizeOptions(ingredientsJSON, ingredientValues);
+
+const pizza = reactive({
+  name: "",
+  doughId: doughItems[0].id,
+  sizeId: sizeItems.find((item) => item.value === "normal").id,
+  sauceId: sauceItems[0].id,
+  ingredients: ingredientItems.map((item) => ({ ...item, quantity: 0 })),
+});
+
+const dough = computed(() =>
+  doughItems.find((item) => item.id === pizza.doughId),
+);
+const size = computed(() => sizeItems.find((item) => item.id === pizza.sizeId));
+const sauce = computed(() =>
+  sauceItems.find((item) => item.id === pizza.sauceId),
+);
+const fillings = computed(() =>
+  pizza.ingredients.filter((item) => item.quantity > 0),
+);
+const price = computed(() => {
+  const extras = fillings.value.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0,
+  );
+  return (
+    (dough.value.price + sauce.value.price + extras) * size.value.multiplier
+  );
+});
+const canSubmit = computed(
+  () => pizza.name.trim().length > 0 && price.value > 0,
+);
+
+function addIngredient(id) {
+  const item = pizza.ingredients.find((item) => item.id === id);
+  if (item && item.quantity < MAX_PORTIONS) item.quantity++;
+}
+
+function removeIngredient(id) {
+  const item = pizza.ingredients.find((item) => item.id === id);
+  if (item && item.quantity > 0) item.quantity--;
+}
 </script>
 
 <style lang="scss" scoped>
 @use "@/assets/scss/ds-system/ds";
-@use "@/assets/scss/mixins/mixins";
 
 .content {
   padding-top: 20px;
@@ -335,66 +294,6 @@ const ingredientItems = normalizeOptions(ingredientsJSON, ingredientValues);
   }
 }
 
-.radio {
-  cursor: pointer;
-
-  span {
-    @include ds.r-s16-h19;
-
-    position: relative;
-
-    padding-left: 28px;
-
-    &::before {
-      @include mixins.p_center-v;
-
-      display: block;
-
-      box-sizing: border-box;
-      width: 20px;
-      height: 20px;
-
-      content: "";
-      transition: 0.3s;
-
-      border: 1px solid ds.$purple-400;
-      border-radius: 50%;
-      background-color: ds.$white;
-    }
-  }
-
-  &:hover {
-    input:not(:checked):not(:disabled) + span {
-      &::before {
-        border-color: ds.$purple-800;
-      }
-    }
-  }
-
-  input {
-    &:checked + span {
-      &::before {
-        border: 6px solid ds.$green-500;
-      }
-    }
-
-    &:disabled {
-      & + span {
-        &::before {
-          border-color: ds.$purple-400;
-          background-color: ds.$silver-200;
-        }
-      }
-
-      &:checked + span {
-        &::before {
-          border: 6px solid ds.$purple-400;
-        }
-      }
-    }
-  }
-}
-
 .button {
   @include ds.b-s18-h21;
   font-family: inherit;
@@ -435,456 +334,6 @@ const ingredientItems = normalizeOptions(ingredientsJSON, ingredientValues);
   }
 }
 
-.counter {
-  display: flex;
-
-  justify-content: space-between;
-  align-items: center;
-}
-
-.counter__button {
-  $size_icon: 50%;
-
-  position: relative;
-
-  display: block;
-
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  padding: 0;
-
-  cursor: pointer;
-  transition: 0.3s;
-
-  border: none;
-  border-radius: 50%;
-  outline: none;
-
-  &--minus {
-    background-color: ds.$purple-100;
-
-    &::before {
-      @include mixins.p_center-all;
-
-      width: $size_icon;
-      height: 2px;
-
-      content: "";
-
-      border-radius: 2px;
-      background-color: ds.$black;
-    }
-
-    &:hover:not(:active):not(:disabled) {
-      background-color: ds.$purple-200;
-    }
-
-    &:active:not(:disabled) {
-      background-color: ds.$purple-300;
-    }
-
-    &:focus:not(:disabled) {
-      box-shadow: ds.$shadow-regular;
-    }
-
-    &:disabled {
-      cursor: default;
-
-      &::before {
-        opacity: 0.1;
-      }
-    }
-  }
-
-  &--plus {
-    background-color: ds.$green-500;
-
-    &::before {
-      @include mixins.p_center-all;
-
-      width: $size_icon;
-      height: 2px;
-
-      content: "";
-
-      border-radius: 2px;
-      background-color: ds.$white;
-    }
-
-    &::after {
-      @include mixins.p_center-all;
-
-      width: $size_icon;
-      height: 2px;
-
-      content: "";
-      transform: translate(-50%, -50%) rotate(90deg);
-
-      border-radius: 2px;
-      background-color: ds.$white;
-    }
-
-    &:hover:not(:active):not(:disabled) {
-      background-color: ds.$green-400;
-    }
-
-    &:active:not(:disabled) {
-      background-color: ds.$green-600;
-    }
-
-    &:focus:not(:disabled) {
-      box-shadow: ds.$shadow-regular;
-    }
-
-    &:disabled {
-      cursor: default;
-
-      opacity: 0.3;
-    }
-  }
-}
-
-.counter__input {
-  @include ds.r-s14-h16;
-
-  box-sizing: border-box;
-  width: 22px;
-  margin: 0;
-  padding: 0 3px;
-
-  text-align: center;
-
-  color: ds.$black;
-  border: none;
-  border-radius: 10px;
-  outline: none;
-  background-color: transparent;
-
-  &:focus {
-    box-shadow: inset ds.$shadow-regular;
-  }
-}
-
-.dough__input {
-  position: relative;
-
-  margin-right: 8%;
-  margin-bottom: 20px;
-  padding-left: 50px;
-
-  cursor: pointer;
-
-  b {
-    @include ds.r-s16-h19;
-
-    &::before {
-      @include mixins.p_center-v;
-
-      width: 36px;
-      height: 36px;
-
-      content: "";
-      transition: 0.3s;
-
-      border-radius: 50%;
-      background-repeat: no-repeat;
-      background-position: center;
-      background-size: cover;
-    }
-  }
-
-  span {
-    @include ds.l-s11-h13;
-
-    display: block;
-  }
-
-  &--light {
-    b {
-      &::before {
-        background-image: url("@/assets/img/dough-light.svg");
-      }
-    }
-  }
-
-  &--large {
-    b {
-      &::before {
-        background-image: url("@/assets/img/dough-large.svg");
-      }
-    }
-  }
-
-  &:hover {
-    b::before {
-      box-shadow: ds.$shadow-regular;
-    }
-  }
-
-  input {
-    &:checked + b::before {
-      box-shadow: ds.$shadow-large;
-    }
-  }
-}
-
-.diameter__input {
-  margin-right: 8.7%;
-  margin-bottom: 20px;
-  padding-top: 7px;
-  padding-bottom: 6px;
-
-  cursor: pointer;
-
-  span {
-    @include ds.r-s16-h19;
-
-    position: relative;
-
-    padding-left: 46px;
-
-    &::before {
-      @include mixins.p_center-v;
-
-      width: 36px;
-      height: 36px;
-
-      content: "";
-      transition: 0.3s;
-
-      border-radius: 50%;
-      background-color: ds.$green-100;
-      background-image: url("@/assets/img/diameter.svg");
-      background-repeat: no-repeat;
-      background-position: center;
-    }
-  }
-
-  &:nth-child(3n) {
-    margin-right: 0;
-  }
-
-  &--small {
-    span::before {
-      background-size: 18px;
-    }
-  }
-
-  &--normal {
-    span::before {
-      background-size: 29px;
-    }
-  }
-
-  &--big {
-    span::before {
-      background-size: 100%;
-    }
-  }
-
-  &:hover {
-    span::before {
-      box-shadow: ds.$shadow-regular;
-    }
-  }
-
-  input {
-    &:checked + span::before {
-      box-shadow: ds.$shadow-large;
-    }
-  }
-}
-
-.ingredients__sauce {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-
-  width: 100%;
-  margin-bottom: 14px;
-
-  p {
-    @include ds.r-s16-h19;
-
-    margin-top: 0;
-    margin-right: 16px;
-    margin-bottom: 10px;
-  }
-}
-
-.ingredients__input {
-  margin-right: 24px;
-  margin-bottom: 10px;
-}
-
-.ingredients__filling {
-  width: 100%;
-
-  p {
-    @include ds.r-s16-h19;
-
-    margin-top: 0;
-    margin-bottom: 16px;
-  }
-}
-
-.ingredients__list {
-  @include mixins.clear-list;
-
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-}
-
-.ingredients__item {
-  width: 100px;
-  min-height: 40px;
-  margin-right: 17px;
-  margin-bottom: 35px;
-}
-
-.ingredients__counter {
-  width: 54px;
-  margin-top: 10px;
-  margin-left: 36px;
-}
-
-.filling {
-  @include ds.r-s14-h16;
-
-  position: relative;
-
-  display: block;
-
-  padding-left: 36px;
-
-  &::before {
-    @include mixins.p_center-v;
-
-    display: block;
-
-    width: 32px;
-    height: 32px;
-
-    content: "";
-
-    border-radius: 50%;
-    background-color: ds.$white;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 80% 80%;
-  }
-}
-
-.pizza {
-  position: relative;
-
-  display: block;
-
-  box-sizing: border-box;
-  width: 100%;
-
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100%;
-
-  &--foundation--big-creamy {
-    background-image: url("@/assets/img/foundation/big-creamy.svg");
-  }
-
-  &--foundation--big-tomato {
-    background-image: url("@/assets/img/foundation/big-tomato.svg");
-  }
-
-  &--foundation--small-creamy {
-    background-image: url("@/assets/img/foundation/small-creamy.svg");
-  }
-
-  &--foundation--small-tomato {
-    background-image: url("@/assets/img/foundation/small-tomato.svg");
-  }
-}
-
-.pizza__wrapper {
-  width: 100%;
-  padding-bottom: 100%;
-}
-
-.pizza__filling {
-  position: absolute;
-  top: 0;
-  left: 0;
-
-  display: block;
-
-  width: 100%;
-  height: 100%;
-
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100%;
-
-  &::before,
-  &::after {
-    display: none;
-
-    position: absolute;
-    top: 0;
-    left: 0;
-
-    width: 100%;
-    height: 100%;
-
-    content: "";
-
-    background-image: inherit;
-  }
-
-  &--second {
-    &::before {
-      display: block;
-
-      transform: rotate(45deg);
-    }
-  }
-
-  &--third {
-    &::before {
-      display: block;
-
-      transform: rotate(45deg);
-    }
-
-    &::after {
-      display: block;
-
-      transform: rotate(-45deg);
-    }
-  }
-}
-
-$fillings: "mushrooms", "cheddar", "salami", "ham", "ananas", "bacon", "onion",
-  "chile", "jalapeno", "olives", "tomatoes", "salmon", "mozzarella", "parmesan",
-  "blue_cheese";
-
-@each $name in $fillings {
-  .filling--#{$name}::before {
-    background-image: url("@/assets/img/filling/#{$name}.svg");
-  }
-
-  .pizza__filling--#{$name} {
-    background-image: url("@/assets/img/filling-big/#{$name}.svg");
-  }
-}
-
-.dough__input input:focus-visible + b::before,
-.diameter__input input:focus-visible + span::before,
-.radio input:focus-visible + span::before {
-  outline: 2px solid ds.$purple-800;
-  outline-offset: 3px;
-}
-
 @media (max-width: 960px) {
   .content__wrapper {
     max-width: 527px;
@@ -898,24 +347,11 @@ $fillings: "mushrooms", "cheddar", "salami", "ham", "ananas", "bacon", "onion",
     width: 100%;
     margin-block: 10px;
   }
-
-  .ingredients__list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  }
-
-  .ingredients__item {
-    margin: 0 0 25px;
-  }
 }
 
 @media (max-width: 480px) {
   .title--big {
     @include ds.b-s24-h28;
-  }
-
-  .diameter__input {
-    margin-right: 5%;
   }
 
   .content__result {
