@@ -1,5 +1,8 @@
 # HTML Academy. Личный проект «Pizza»
 
+* Студент: [Ирина Трубчик](https://up.htmlacademy.ru/ecmascript-individual/3/user/314909).
+* Наставник: [Александр Румянцев]().
+
 ## Начальные требования
 - Docker
 - NodeJS >= 16
