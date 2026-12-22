@@ -141,10 +141,6 @@ function removeIngredient(id) {
 <style lang="scss" scoped>
 @use "@/assets/scss/ds-system/ds";
 
-.content {
-  padding-top: 20px;
-}
-
 .content__wrapper {
   display: flex;
   align-items: flex-start;
@@ -209,131 +205,6 @@ function removeIngredient(id) {
   }
 }
 
-.sheet {
-  padding-top: 15px;
-
-  border-radius: 8px;
-  background-color: ds.$white;
-  box-shadow: ds.$shadow-light;
-}
-
-.sheet__title {
-  padding-right: 18px;
-  padding-left: 18px;
-}
-
-.sheet__content {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-
-  margin-top: 8px;
-  padding-top: 18px;
-  padding-right: 18px;
-  padding-left: 18px;
-
-  border-top: 1px solid rgba(ds.$green-500, 0.1);
-}
-
-.title {
-  box-sizing: border-box;
-  width: 100%;
-  margin: 0;
-
-  color: ds.$black;
-
-  &--big {
-    @include ds.b-s36-h42;
-  }
-
-  &--small {
-    @include ds.b-s18-h21;
-  }
-}
-
-.input {
-  display: block;
-
-  span {
-    @include ds.r-s14-h16;
-
-    display: block;
-
-    margin-bottom: 4px;
-  }
-
-  input {
-    @include ds.r-s16-h19;
-
-    display: block;
-
-    box-sizing: border-box;
-    width: 100%;
-    margin: 0;
-    padding: 8px 16px;
-
-    transition: 0.3s;
-
-    color: ds.$black;
-    border: 1px solid ds.$purple-400;
-    border-radius: 8px;
-    outline: none;
-    background-color: ds.$white;
-
-    font-family: inherit;
-
-    &:focus {
-      border-color: ds.$green-500;
-    }
-  }
-
-  &:hover {
-    input {
-      border-color: ds.$black;
-    }
-  }
-}
-
-.button {
-  @include ds.b-s18-h21;
-  font-family: inherit;
-  display: block;
-
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-
-  cursor: pointer;
-  transition: 0.3s;
-  text-align: center;
-
-  color: ds.$white;
-  border: none;
-  border-radius: 8px;
-  outline: none;
-  box-shadow: ds.$shadow-medium;
-
-  background-color: ds.$green-500;
-
-  &:hover:not(:active):not(:disabled) {
-    background-color: ds.$green-400;
-  }
-
-  &:active:not(:disabled) {
-    background-color: ds.$green-600;
-  }
-
-  &:focus:not(:disabled) {
-    opacity: 0.5;
-  }
-
-  &:disabled {
-    background-color: ds.$green-300;
-    color: rgba(ds.$white, 0.2);
-    cursor: default;
-  }
-}
-
 @media (max-width: 960px) {
   .content__wrapper {
     max-width: 527px;
@@ -350,10 +221,6 @@ function removeIngredient(id) {
 }
 
 @media (max-width: 480px) {
-  .title--big {
-    @include ds.b-s24-h28;
-  }
-
   .content__result {
     flex-wrap: wrap;
     gap: 12px;
