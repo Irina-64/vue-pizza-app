@@ -1,0 +1,35 @@
+<template>
+  <div class="product">
+    <img
+      src="@/assets/img/product.svg"
+      class="product__img"
+      width="56"
+      height="56"
+      :alt="pizza.name"
+    />
+    <div class="product__text">
+      <h2>{{ pizza.name }}</h2>
+      <ul>
+        <li>
+          {{ pizza.size.name }}, на
+          {{ pizza.dough.value === "light" ? "тонком" : "толстом" }} тесте
+        </li>
+        <li>Соус: {{ pizza.sauce.name.toLowerCase() }}</li>
+        <li v-if="pizza.fillings.length">Начинка: {{ filling }}</li>
+      </ul>
+    </div>
+  </div>
+</template>
+<script setup>
+import { computed } from "vue";
+const props = defineProps({ pizza: { type: Object, required: true } });
+const filling = computed(() =>
+  props.pizza.fillings
+    .map(
+      (item) =>
+        item.name.toLowerCase() +
+        (item.quantity > 1 ? " × " + item.quantity : ""),
+    )
+    .join(", "),
+);
+</script>

@@ -1,3 +1,4 @@
+import { useProfileStore } from "@/stores/profile";
 import { createRouter, createWebHistory } from "vue-router";
 import HomeView from "@/views/HomeView.vue";
 
@@ -12,7 +13,8 @@ export const routes = [
     path: "/login",
     name: "login",
     component: () => import("@/views/LoginView.vue"),
-    meta: { layout: "empty", title: "Вход" },
+    beforeEnter: () => (useProfileStore().isLoggedIn ? "/" : true),
+    meta: { title: "Вход" },
   },
   {
     path: "/cart",
@@ -22,6 +24,7 @@ export const routes = [
   },
   {
     path: "/user",
+    beforeEnter: () => (useProfileStore().isLoggedIn ? true : "/login"),
     component: () => import("@/views/UserView.vue"),
     redirect: { name: "profile" },
     children: [

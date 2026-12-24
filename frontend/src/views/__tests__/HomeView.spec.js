@@ -1,9 +1,10 @@
+import { createPinia } from "pinia";
 import { mount } from "@vue/test-utils";
 import { expect, it } from "vitest";
 import HomeView from "../HomeView.vue";
 
 it("пересчитывает стоимость всей пиццы и сохраняет основу при смене размера", async () => {
-  const view = mount(HomeView);
+  const view = mount(HomeView, { global: { plugins: [createPinia()] } });
   const total = () => view.get(".content__result p").text();
   expect(total()).toBe("Итого: 700 ₽");
   expect(view.find(".pizza__filling").exists()).toBe(false);
@@ -27,7 +28,7 @@ it("пересчитывает стоимость всей пиццы и сох�
 });
 
 it("объединяет перенос и кнопку, соблюдает лимит и убирает слой при нуле", async () => {
-  const view = mount(HomeView);
+  const view = mount(HomeView, { global: { plugins: [createPinia()] } });
   const item = view.get(".ingredients__item");
   const data = new Map();
   const dataTransfer = {
@@ -64,7 +65,7 @@ it("объединяет перенос и кнопку, соблюдает ли
 });
 
 it("разрешает готовить только после ввода названия", async () => {
-  const view = mount(HomeView);
+  const view = mount(HomeView, { global: { plugins: [createPinia()] } });
   const field = view.get('[name="pizza_name"]');
   const button = view.get(".content__result button").element;
   expect(button.disabled).toBe(true);

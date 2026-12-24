@@ -1,3 +1,6 @@
+import { createPinia, setActivePinia } from "pinia";
+import { useCartStore } from "@/stores/cart";
+import { useProfileStore } from "@/stores/profile";
 import { mount } from "@vue/test-utils";
 import { it, expect } from "vitest";
 import { createRouter, createMemoryHistory } from "vue-router";
@@ -5,52 +8,132 @@ import { routes } from "@/router";
 import App from "@/App.vue";
 
 async function openPage(path) {
+  const pinia = setActivePinia(createPinia());
   const router = createRouter({ history: createMemoryHistory(), routes });
   await router.push(path);
-  const app = mount(App, { global: { plugins: [router] } });
-  return { app, router };
+  const app = mount(App, { global: { plugins: [pinia, router] } });
+  async function navigate(trigger) {
+    const done = new Promise((resolve) => {
+      const stop = router.afterEach(() => {
+        stop();
+        resolve();
+      });
+    });
+    await trigger();
+    await done;
+    await app.vm.$nextTick();
+  }
+  return {
+    app,
+    router,
+    navigate,
+    cart: useCartStore(pinia),
+    profile: useProfileStore(pinia),
+  };
 }
-it("пересчитывает товары, показывает адрес и возвращает пустую корзину", async () => {
-  const { app } = await openPage("/cart");
-  expect(app.findAll(".cart-list__item")).toHaveLength(2);
+
+function mockDialog(app) {
+  const dialog = app.get("dialog").element;
+  dialog.showModal = () => dialog.setAttribute("open", "");
+  dialog.close = () => dialog.removeAttribute("open");
+  return dialog;
+}
+async function cook(app, navigate) {
+  await app.get('[name="pizza_name"]').setValue("Грибная");
+  const add = app.get(".ingredients__item .counter__button--plus");
+  await add.trigger("click");
+  await add.trigger("click");
+  await navigate(() => app.get(".content form").trigger("submit"));
+}
+it("переносит пиццу в корзину, редактирует её и синхронизирует шапку", async () => {
+  const { app, router, navigate } = await openPage("/");
+  await cook(app, navigate);
+  expect(app.get(".product__text").text()).toContain("грибы × 2");
   expect(app.findAll(".additional-list__item")).toHaveLength(3);
-  expect(app.find(".cart-form__address").exists()).toBe(false);
-  await app.get("select").setValue("2");
-  expect(app.get('[name="street"]').element.readOnly).toBe(false);
-  await app.get("select").setValue("3");
-  expect(app.get('[name="street"]').element.readOnly).toBe(true);
-  expect(app.get('[name="street"]').element.value).toBe("Невский пр.");
   await app.get(".cart-list__counter .counter__button--plus").trigger("click");
-  expect(app.get(".footer__price").text()).toContain("3412");
-  expect(app.get(".header__cart").text()).toContain("3412");
-  for (let i = 0; i < 4; i++)
+  await app
+    .get(".additional-list__counter .counter__button--plus")
+    .trigger("click");
+  expect(app.get(".header__cart").text()).toContain("1720 ₽");
+  expect(app.get(".footer__price").text()).toContain("1720 ₽");
+  await navigate(() => app.get(".cart-list__edit").trigger("click"));
+  expect(app.get('[name="pizza_name"]').element.value).toBe("Грибная");
+  await app.get(".ingredients__item .counter__button--minus").trigger("click");
+  await navigate(() => app.get(".content form").trigger("submit"));
+  expect(app.get(".header__cart").text()).toContain("1588 ₽");
+  await app.get("select").setValue("new");
+  await app.get('[name="street"]').setValue("Лесная");
+  await router.push("/");
+  await router.push("/cart");
+  expect(app.get('[name="street"]').element.value).toBe("Лесная");
+  for (let i = 0; i < 2; i++)
     await app
       .get(".cart-list__counter .counter__button--minus")
       .trigger("click");
-  for (const button of app.findAll(
-    ".additional-list__counter .counter__button--minus",
-  )) {
-    await button.trigger("click");
-    await button.trigger("click");
-  }
+  expect(app.get(".header__cart").text()).toContain("56 ₽");
+  await app
+    .get(".additional-list__counter .counter__button--minus")
+    .trigger("click");
   expect(app.get(".cart__empty").text()).toContain("нет ни одного товара");
   expect(app.get(".header__cart").text()).toContain("0 ₽");
   app.unmount();
 });
 
-it("показывает поля входа, профиль и историю с активной ссылкой", async () => {
-  const { app, router } = await openPage("/login");
+it("закрывает гостевой заказ без записи в историю", async () => {
+  const { app, router, navigate, profile, cart } = await openPage("/");
+  await cook(app, navigate);
+  expect(app.find(".cart-form__address").exists()).toBe(false);
+  const dialog = mockDialog(app);
+  await app.get('[name="tel"]').setValue("123");
+  await app.get(".layout-form").trigger("submit");
+  expect(dialog.hasAttribute("open")).toBe(true);
+  await navigate(() => app.get(".popup__close").trigger("click"));
+  expect(router.currentRoute.value.path).toBe("/");
+  expect(profile.orders).toHaveLength(0);
+  expect(cart.total).toBe(0);
+  app.unmount();
+});
+
+it("открывает кабинет после демовхода, оформляет и повторяет заказ", async () => {
+  const { app, router, navigate, cart, profile } = await openPage("/orders");
+  expect(router.currentRoute.value.path).toBe("/login");
   expect(app.get('[name="email"]').attributes("type")).toBe("email");
   expect(app.get('[name="pass"]').attributes("type")).toBe("password");
+  await app.get('[name="email"]').setValue("demo@example.test");
+  await app.get('[name="pass"]').setValue("demo");
+  await navigate(() => app.get("form").trigger("submit"));
   await router.push("/profile");
   expect(app.get(".layout__link--active").text()).toBe("Мои данные");
   expect(app.get(".user__name").text()).toContain("Василий");
-  await router.push("/user/orders");
+  await app.get(".layout__button button").trigger("click");
+  for (const [name, value] of [
+    ["name", "Работа"],
+    ["street", "Садовая"],
+    ["house", "12"],
+  ]) {
+    await app.get('[name="addr-' + name + '"]').setValue(value);
+  }
+  await app.get(".address-form--opened").trigger("submit");
+  await router.push("/");
+  await cook(app, navigate);
+  await app.get("select").setValue("2");
+  expect(app.get('[name="street"]').element.value).toBe("Садовая");
+  expect(app.get('[name="street"]').element.readOnly).toBe(true);
+  mockDialog(app);
+  await app.get(".layout-form").trigger("submit");
+  await navigate(() => app.get(".popup .button").trigger("click"));
   expect(app.get(".layout__link--active").text()).toBe("История заказов");
+  expect(app.findAll(".order")).toHaveLength(3);
+  expect(app.get(".order__sum").text()).toContain("832 ₽");
+  await navigate(() =>
+    app.findAll(".order__button button")[1].trigger("click"),
+  );
+  expect(cart.total).toBe(832);
+  await router.push("/user/orders");
+  await app.get(".order__button button").trigger("click");
   expect(app.findAll(".order")).toHaveLength(2);
-  expect(app.findAll(".order__sum").map((item) => item.text())).toEqual([
-    "Сумма заказа: 2602 ₽",
-    "Сумма заказа: 1820 ₽",
-  ]);
+  await navigate(() => app.get(".header__logout").trigger("click"));
+  expect(profile.user).toBeNull();
+  expect(cart.address).toBeNull();
   app.unmount();
 });

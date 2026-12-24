@@ -1,3 +1,5 @@
+import { createPinia, setActivePinia } from "pinia";
+import { useProfileStore } from "@/stores/profile";
 import { mount } from "@vue/test-utils";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { it, expect } from "vitest";
@@ -5,9 +7,11 @@ import App from "@/App.vue";
 import { routes } from "../index";
 
 it("меняет макет при переходе между главной, корзиной, входом и кабинетом", async () => {
+  const pinia = setActivePinia(createPinia());
+  const profile = useProfileStore(pinia);
   const router = createRouter({ history: createMemoryHistory(), routes });
   await router.push("/");
-  const app = mount(App, { global: { plugins: [router] } });
+  const app = mount(App, { global: { plugins: [pinia, router] } });
   expect(app.get("h1").text()).toBe("Конструктор пиццы");
   expect(app.get(".header__cart a").attributes("href")).toBe("/cart");
   expect(app.get(".header__login").attributes("href")).toBe("/login");
@@ -21,9 +25,11 @@ it("меняет макет при переходе между главной, �
     ["/user/profile", "Мои данные"],
     ["/missing", "Конструктор пиццы"],
   ]) {
+    if (path === "/user")
+      profile.startDemo({ id: "demo", name: "Тест" }, [], []);
     await router.push(path);
     expect(app.get("h1").text()).toBe(title);
-    expect(app.findAll(".header")).toHaveLength(path === "/login" ? 0 : 1);
+    expect(app.findAll(".header")).toHaveLength(1);
     expect(app.find(".layout__sidebar").exists()).toBe(
       [
         "/user",
