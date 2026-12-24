@@ -11,12 +11,12 @@
       </RouterLink>
     </div>
     <div class="header__cart">
-      <RouterLink to="/cart" :aria-label="'Корзина, ' + total + ' ₽'"
-        >{{ total }} ₽</RouterLink
+      <RouterLink to="/cart" :aria-label="'Корзина, ' + cart.total + ' ₽'"
+        >{{ cart.total }} ₽</RouterLink
       >
     </div>
     <div class="header__user">
-      <template v-if="$route.name !== 'home'">
+      <template v-if="profile.isLoggedIn">
         <RouterLink class="header__profile" to="/profile">
           <picture>
             <source
@@ -29,14 +29,14 @@
             <img
               src="@/assets/img/users/user5.jpg"
               srcset="@/assets/img/users/user5@2x.jpg"
-              alt="Василий Ложкин"
+              :alt="profile.user.name"
               width="32"
               height="32"
             />
           </picture>
-          <span>Василий Ложкин</span>
+          <span>{{ profile.user.name }}</span>
         </RouterLink>
-        <RouterLink to="/" class="header__logout"
+        <RouterLink to="/" class="header__logout" @click="logout"
           ><span>Выйти</span></RouterLink
         >
       </template>
@@ -48,7 +48,15 @@
 </template>
 
 <script setup>
-import { total } from "@/mocks/cart";
+import { useCartStore } from "@/stores/cart";
+import { useProfileStore } from "@/stores/profile";
+const cart = useCartStore();
+const profile = useProfileStore();
+function logout() {
+  profile.$reset();
+  cart.phone = "";
+  cart.selectDelivery("pickup");
+}
 </script>
 <style lang="scss" scoped>
 @use "@/assets/scss/ds-system/ds";

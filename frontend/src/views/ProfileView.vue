@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="user">
+    <div v-if="user" class="user">
       <picture>
         <source
           type="image/webp"
@@ -12,38 +12,52 @@
         <img
           src="@/assets/img/users/user5@2x.jpg"
           srcset="@/assets/img/users/user5@4x.jpg"
-          alt="Василий Ложкин"
+          :alt="user.name"
           width="72"
           height="72"
         />
       </picture>
       <div class="user__name">
-        <span>Василий Ложкин</span>
+        <span>{{ user.name }}</span>
       </div>
       <p class="user__phone">
-        Контактный телефон: <span>+7 999-999-99-99</span>
+        Контактный телефон: <span>{{ user.phone }}</span>
       </p>
     </div>
 
-    <div class="layout__address">
+    <div
+      v-for="(address, index) in addresses"
+      :key="address.id"
+      class="layout__address"
+    >
       <div class="sheet address-form">
         <div class="address-form__header">
-          <b>Адрес №1. Тест</b>
+          <b>Адрес №{{ index + 1 }}. {{ address.name }}</b>
           <div class="address-form__edit">
-            <button type="button" class="icon">
+            <button
+              type="button"
+              class="icon"
+              @click="profile.editAddress(address)"
+            >
               <span class="visually-hidden">Изменить адрес</span>
             </button>
           </div>
         </div>
-        <p>Невский пр., д. 22, кв. 46</p>
-        <small>Позвоните, пожалуйста, от проходной</small>
+        <p>
+          {{ address.street }}, д. {{ address.building
+          }}<template v-if="address.flat">, кв. {{ address.flat }}</template>
+        </p>
+        <small v-if="address.comment">{{ address.comment }}</small>
       </div>
     </div>
 
-    <div class="layout__address">
-      <form class="address-form address-form--opened sheet" @submit.prevent>
+    <div v-if="draft" class="layout__address">
+      <form
+        class="address-form address-form--opened sheet"
+        @submit.prevent="profile.saveAddress"
+      >
         <div class="address-form__header">
-          <b>Адрес №2</b>
+          <b>{{ draft.id ? "Изменить адрес" : "Новый адрес" }}</b>
         </div>
 
         <div class="address-form__wrapper">
@@ -51,6 +65,7 @@
             <label class="input">
               <span>Название адреса*</span>
               <input
+                v-model.trim="draft.name"
                 type="text"
                 name="addr-name"
                 placeholder="Введите название адреса"
@@ -62,6 +77,7 @@
             <label class="input">
               <span>Улица*</span>
               <input
+                v-model.trim="draft.street"
                 type="text"
                 name="addr-street"
                 placeholder="Введите название улицы"
@@ -73,6 +89,7 @@
             <label class="input">
               <span>Дом*</span>
               <input
+                v-model.trim="draft.building"
                 type="text"
                 name="addr-house"
                 placeholder="Введите номер дома"
@@ -84,6 +101,7 @@
             <label class="input">
               <span>Квартира</span>
               <input
+                v-model.trim="draft.flat"
                 type="text"
                 name="addr-apartment"
                 placeholder="Введите № квартиры"
@@ -94,6 +112,7 @@
             <label class="input">
               <span>Комментарий</span>
               <input
+                v-model.trim="draft.comment"
                 type="text"
                 name="addr-comment"
                 placeholder="Введите комментарий"
@@ -103,22 +122,49 @@
         </div>
 
         <div class="address-form__buttons">
-          <button type="button" class="button button--transparent">
+          <button
+            v-if="draft.id"
+            type="button"
+            class="button button--transparent"
+            @click="removeAddress(draft.id)"
+          >
             Удалить
           </button>
-          <button type="submit" class="button">Сохранить</button>
+          <button
+            type="button"
+            class="button button--transparent"
+            @click="profile.draft = null"
+          >
+            Отмена</button
+          ><button type="submit" class="button">Сохранить</button>
         </div>
       </form>
     </div>
 
-    <div class="layout__button">
-      <button type="button" class="button button--border">
+    <div v-else class="layout__button">
+      <button
+        type="button"
+        class="button button--border"
+        @click="profile.editAddress()"
+      >
         Добавить новый адрес
       </button>
     </div>
   </div>
 </template>
 
+<script setup>
+import { storeToRefs } from "pinia";
+import { useProfileStore } from "@/stores/profile";
+import { useCartStore } from "@/stores/cart";
+const profile = useProfileStore();
+const cart = useCartStore();
+const { user, addresses, draft } = storeToRefs(profile);
+function removeAddress(id) {
+  if (cart.addressId === id) cart.selectDelivery("pickup");
+  profile.removeAddress(id);
+}
+</script>
 <style lang="scss" scoped>
 @use "@/assets/scss/ds-system/ds";
 @use "@/assets/scss/mixins/mixins";

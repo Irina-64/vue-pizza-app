@@ -1,120 +1,84 @@
 <template>
   <div>
-    <section v-for="order in orders" :key="order.id" class="sheet order">
+    <p v-if="!profile.history.length">История заказов пуста</p>
+    <section
+      v-for="order in profile.history"
+      :key="order.id"
+      class="sheet order"
+    >
       <div class="order__wrapper">
         <div class="order__number">
           <b>Заказ #{{ order.id }}</b>
         </div>
-
         <div class="order__sum">
-          <span
-            >Сумма заказа:
-            {{ pizzaPrice * (1 + order.quantity) + extrasPrice }} ₽</span
+          <span>Сумма заказа: {{ order.total }} ₽</span>
+        </div>
+        <div class="order__button">
+          <button
+            type="button"
+            class="button button--border"
+            @click="profile.removeOrder(order.id)"
           >
-        </div>
-
-        <div class="order__button">
-          <button type="button" class="button button--border">Удалить</button>
+            Удалить
+          </button>
         </div>
         <div class="order__button">
-          <button type="button" class="button">Повторить</button>
+          <button type="button" class="button" @click="repeat(order.id)">
+            Повторить
+          </button>
         </div>
       </div>
-
       <ul class="order__list">
-        <li class="order__item">
-          <div class="product">
-            <img
-              src="@/assets/img/product.svg"
-              class="product__img"
-              width="56"
-              height="56"
-              alt="Капричоза"
-            />
-            <div class="product__text">
-              <h2>Капричоза</h2>
-              <ul>
-                <li>30 см, на тонком тесте</li>
-                <li>Соус: томатный</li>
-                <li>
-                  Начинка: грибы, лук, ветчина, пармезан, ананас, бекон, блю чиз
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <p class="order__price">{{ pizzaPrice }} ₽</p>
-        </li>
-        <li class="order__item">
-          <div class="product">
-            <img
-              src="@/assets/img/product.svg"
-              class="product__img"
-              width="56"
-              height="56"
-              alt="Моя любимая"
-            />
-            <div class="product__text">
-              <h2>Моя любимая</h2>
-              <ul>
-                <li>30 см, на тонком тесте</li>
-                <li>Соус: томатный</li>
-                <li>Начинка: грибы, лук, ветчина, пармезан, ананас</li>
-              </ul>
-            </div>
-          </div>
-
-          <p class="order__price">{{ order.quantity }} × {{ pizzaPrice }} ₽</p>
+        <li
+          v-for="(pizza, index) in order.pizzas"
+          :key="pizza.id ?? index"
+          class="order__item"
+        >
+          <PizzaProduct :pizza="pizza" />
+          <p class="order__price">{{ pizza.quantity }} × {{ pizza.price }} ₽</p>
         </li>
       </ul>
-
-      <ul class="order__additional">
-        <li>
+      <ul v-if="order.misc.length" class="order__additional">
+        <li
+          v-for="extra in order.extras.filter((item) => item.quantity)"
+          :key="extra.id"
+        >
           <img
-            src="@/assets/img/cola.svg"
+            :src="images[extra.image]"
             width="20"
             height="30"
-            alt="Coca-Cola 0,5 литра"
+            :alt="extra.name"
           />
           <p>
-            <span>Coca-Cola 0,5 литра</span>
-            <b>56 ₽</b>
-          </p>
-        </li>
-        <li>
-          <img
-            src="@/assets/img/sauce.svg"
-            width="20"
-            height="30"
-            alt="Острый соус"
-          />
-          <span>Острый соус <br />30 ₽</span>
-        </li>
-        <li>
-          <img
-            src="@/assets/img/potato.svg"
-            width="20"
-            height="30"
-            alt="Картошка из печи"
-          />
-          <p>
-            <span>Картошка из печи</span>
-            <b>170 ₽</b>
+            <span>{{ extra.name }}</span
+            ><b>{{ extra.quantity }} × {{ extra.price }} ₽</b>
           </p>
         </li>
       </ul>
-
-      <p class="order__address">Адрес доставки: Невский пр., д. 22, кв. 46</p>
+      <p v-if="order.address" class="order__address">
+        Адрес доставки: {{ order.address.street }}, д.
+        {{ order.address.building
+        }}<template v-if="order.address.flat"
+          >, кв. {{ order.address.flat }}</template
+        >
+      </p>
+      <p v-else class="order__address">Самовывоз</p>
     </section>
   </div>
 </template>
 <script setup>
-const orders = [
-  { id: 11199929, quantity: 2 },
-  { id: 11199928, quantity: 1 },
-];
-const pizzaPrice = 782;
-const extrasPrice = 56 + 30 + 170;
+import { useRouter } from "vue-router";
+import PizzaProduct from "@/common/components/PizzaProduct.vue";
+import images from "@/common/data/miscImages";
+import { useProfileStore } from "@/stores/profile";
+import { useCartStore } from "@/stores/cart";
+const router = useRouter();
+const profile = useProfileStore();
+const cart = useCartStore();
+function repeat(id) {
+  cart.repeat(profile.orders.find((order) => order.id === id));
+  router.push("/cart");
+}
 </script>
 <style lang="scss" scoped>
 @use "@/assets/scss/ds-system/ds";

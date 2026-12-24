@@ -1,35 +1,44 @@
-import { computed, ref } from "vue";
-import misc from "./misc.json";
-
-// Демонстрационные данные из cart.html до подключения хранилища.
-export const pizzas = ref([
-  {
+// Данные для демонстрации личного кабинета до подключения API.
+function demoOrders(address) {
+  return [2, 1].map((quantity, index) => ({
+    id: 11199929 - index,
+    phone: "+7 999-999-99-99",
+    address: { ...address },
+    addressId: address.id,
+    pizzas: [
+      {
+        name: "Капричоза",
+        doughId: 1,
+        sizeId: 2,
+        sauceId: 1,
+        quantity,
+        ingredients: [
+          { ingredientId: 1, quantity: 2 },
+          { ingredientId: 4, quantity: 1 },
+        ],
+      },
+    ],
+    misc: [
+      { miscId: 1, quantity },
+      { miscId: 2, quantity: 1 },
+    ],
+  }));
+}
+export function demoProfile(email) {
+  const user = {
+    id: "demo",
+    name: "Василий Ложкин",
+    email: email,
+    phone: "+7 999-999-99-99",
+  };
+  const address = {
     id: 1,
-    name: "Капричоза",
-    quantity: 1,
-    price: 782,
-    filling: "грибы, лук, ветчина, пармезан, ананас",
-  },
-  {
-    id: 2,
-    name: "Любимая пицца",
-    quantity: 2,
-    price: 782,
-    filling: "грибы, лук, ветчина, пармезан, ананас, бекон, блю чиз",
-  },
-]);
-export const extras = ref(misc.map((item) => ({ ...item, quantity: 2 })));
-export const total = computed(() =>
-  [...pizzas.value, ...extras.value].reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0,
-  ),
-);
-
-export function updatePizza(pizza, quantity) {
-  if (quantity === 0) {
-    pizzas.value = pizzas.value.filter((item) => item.id !== pizza.id);
-  } else {
-    pizza.quantity = quantity;
-  }
+    userId: user.id,
+    name: "Дом",
+    street: "Невский пр.",
+    building: "22",
+    flat: "46",
+    comment: "Позвоните, пожалуйста, от проходной",
+  };
+  return { user, addresses: [address], orders: demoOrders(address) };
 }

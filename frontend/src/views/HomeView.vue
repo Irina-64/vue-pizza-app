@@ -1,6 +1,6 @@
 <template>
   <main class="content">
-    <form @submit.prevent>
+    <form @submit.prevent="cart.savePizza() && $router.push('/cart')">
       <div class="content__wrapper">
         <h1 class="title title--big">Конструктор пиццы</h1>
 
@@ -8,7 +8,7 @@
           <div class="sheet">
             <h2 class="title title--small sheet__title">Выберите тесто</h2>
 
-            <DoughSelector v-model="pizza.doughId" :items="doughItems" />
+            <DoughSelector v-model="pizza.doughId" :items="data.doughs" />
           </div>
         </div>
 
@@ -16,7 +16,7 @@
           <div class="sheet">
             <h2 class="title title--small sheet__title">Выберите размер</h2>
 
-            <DiameterSelector v-model="pizza.sizeId" :items="sizeItems" />
+            <DiameterSelector v-model="pizza.sizeId" :items="data.sizes" />
           </div>
         </div>
 
@@ -27,11 +27,11 @@
             </h2>
 
             <div class="sheet__content ingredients">
-              <SauceSelector v-model="pizza.sauceId" :items="sauceItems" />
+              <SauceSelector v-model="pizza.sauceId" :items="data.sauces" />
               <IngredientsSelector
-                :items="pizza.ingredients"
-                @add="addIngredient"
-                @remove="removeIngredient"
+                :items="pizza.ingredientItems"
+                @add="pizza.changeIngredient($event, 1)"
+                @remove="pizza.changeIngredient($event, -1)"
               />
             </div>
           </div>
@@ -50,14 +50,14 @@
 
           <PizzaConstructor
             class="content__constructor"
-            :dough="dough.value"
-            :sauce="sauce.value"
-            :fillings="fillings"
-            @add="addIngredient"
+            :dough="pizza.details.dough.value"
+            :sauce="pizza.details.sauce.value"
+            :fillings="pizza.details.fillings"
+            @add="pizza.changeIngredient($event, 1)"
           />
           <div class="content__result">
-            <p aria-live="polite">Итого: {{ price }} ₽</p>
-            <button type="button" class="button" :disabled="!canSubmit">
+            <p aria-live="polite">Итого: {{ pizza.price }} ₽</p>
+            <button type="submit" class="button" :disabled="!pizza.canSubmit">
               Готовьте!
             </button>
           </div>
@@ -68,74 +68,17 @@
 </template>
 
 <script setup>
-import { computed, reactive } from "vue";
+import { usePizzaStore } from "@/stores/pizza";
+import { useCartStore } from "@/stores/cart";
+import { useDataStore } from "@/stores/data";
 import DoughSelector from "@/modules/constructor/DoughSelector.vue";
 import DiameterSelector from "@/modules/constructor/DiameterSelector.vue";
 import SauceSelector from "@/modules/constructor/SauceSelector.vue";
 import IngredientsSelector from "@/modules/constructor/IngredientsSelector.vue";
 import PizzaConstructor from "@/modules/constructor/PizzaConstructor.vue";
-import { MAX_PORTIONS } from "@/modules/constructor/constants";
-import doughJSON from "@/mocks/dough.json";
-import sizesJSON from "@/mocks/sizes.json";
-import saucesJSON from "@/mocks/sauces.json";
-import ingredientsJSON from "@/mocks/ingredients.json";
-import doughValues from "@/common/data/doughSizes";
-import sizeValues from "@/common/data/sizes";
-import sauceValues from "@/common/data/sauces";
-import ingredientValues from "@/common/data/ingredients";
-
-function normalizeOptions(items, values) {
-  return items.map((item) => ({
-    ...item,
-    value: values[item.id],
-  }));
-}
-
-const doughItems = normalizeOptions(doughJSON, doughValues);
-const sizeItems = normalizeOptions(sizesJSON, sizeValues);
-const sauceItems = normalizeOptions(saucesJSON, sauceValues);
-const ingredientItems = normalizeOptions(ingredientsJSON, ingredientValues);
-
-const pizza = reactive({
-  name: "",
-  doughId: doughItems[0].id,
-  sizeId: sizeItems.find((item) => item.value === "normal").id,
-  sauceId: sauceItems[0].id,
-  ingredients: ingredientItems.map((item) => ({ ...item, quantity: 0 })),
-});
-
-const dough = computed(() =>
-  doughItems.find((item) => item.id === pizza.doughId),
-);
-const size = computed(() => sizeItems.find((item) => item.id === pizza.sizeId));
-const sauce = computed(() =>
-  sauceItems.find((item) => item.id === pizza.sauceId),
-);
-const fillings = computed(() =>
-  pizza.ingredients.filter((item) => item.quantity > 0),
-);
-const price = computed(() => {
-  const extras = fillings.value.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0,
-  );
-  return (
-    (dough.value.price + sauce.value.price + extras) * size.value.multiplier
-  );
-});
-const canSubmit = computed(
-  () => pizza.name.trim().length > 0 && price.value > 0,
-);
-
-function addIngredient(id) {
-  const item = pizza.ingredients.find((item) => item.id === id);
-  if (item && item.quantity < MAX_PORTIONS) item.quantity++;
-}
-
-function removeIngredient(id) {
-  const item = pizza.ingredients.find((item) => item.id === id);
-  if (item && item.quantity > 0) item.quantity--;
-}
+const pizza = usePizzaStore();
+const cart = useCartStore();
+const data = useDataStore();
 </script>
 
 <style lang="scss" scoped>
