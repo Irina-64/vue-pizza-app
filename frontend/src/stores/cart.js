@@ -1,4 +1,6 @@
 import { defineStore } from "pinia";
+import { useDataStore } from "./data";
+import { describeOrder } from "./pricing";
 
 export const useCartStore = defineStore("cart", {
   state: () => ({
@@ -9,4 +11,10 @@ export const useCartStore = defineStore("cart", {
     addressId: null,
     address: null,
   }),
+  getters: {
+    summary: (state) => describeOrder(state, useDataStore()),
+    total() {
+      return this.summary.total;
+    },
+  },
 });
