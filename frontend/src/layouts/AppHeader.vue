@@ -1,7 +1,10 @@
 <template>
   <header class="header">
     <div class="header__logo">
-      <a href="/" class="logo">
+      <a
+        href="/"
+        class="logo"
+      >
         <img
           src="@/assets/img/logo.svg"
           alt="V!U!E! Pizza logo"
@@ -14,7 +17,11 @@
       <a href="cart.html">0 ₽</a>
     </div>
     <div class="header__user">
-      <a href="#" class="header__login"><span>Войти</span></a>
+      <a
+        href="#"
+        class="header__login"
+        >Войти</a
+      >
     </div>
   </header>
 </template>
@@ -81,7 +88,11 @@
   align-items: center;
 
   a {
-    display: block;
+    @include ds.r-s14-h16;
+
+    display: flex;
+    align-items: center;
+    color: ds.$white;
 
     padding-top: 14px;
     padding-right: 20px;
@@ -103,16 +114,6 @@
     &:focus {
       opacity: 0.5;
     }
-  }
-
-  span {
-    @include ds.r-s14-h16;
-
-    display: inline-block;
-
-    vertical-align: middle;
-
-    color: ds.$white;
   }
 }
 
