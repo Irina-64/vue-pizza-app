@@ -21,7 +21,7 @@
         <span>Василий Ложкин</span>
       </div>
       <p class="user__phone">
-        Контактный телефон: <span>+7 999-999-99-99</span>
+        Контактный телефон: <a href="tel:+79999999999">+7 999-999-99-99</a>
       </p>
     </div>
 
@@ -167,7 +167,9 @@
   width: 100%;
   margin-top: 20px;
 
-  span {
+  a {
+    color: inherit;
+    text-decoration: underline;
     font-weight: 400;
   }
 }
