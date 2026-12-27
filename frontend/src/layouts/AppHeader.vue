@@ -133,17 +133,6 @@
   }
 }
 
-.logo {
-  display: block;
-
-  img {
-    display: block;
-
-    width: 90px;
-    height: 40px;
-  }
-}
-
 @media (max-width: 480px) {
   .header__cart {
     margin-right: 0;
