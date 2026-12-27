@@ -1,8 +1,8 @@
 <template>
   <header class="header">
     <div class="header__logo">
-      <a
-        href="/"
+      <RouterLink
+        to="/"
         class="logo"
       >
         <img
@@ -11,16 +11,20 @@
           width="90"
           height="40"
         />
-      </a>
+      </RouterLink>
     </div>
     <div class="header__cart">
-      <a href="cart.html">0 ₽</a>
+      <RouterLink
+        to="/cart"
+        aria-label="Корзина"
+        >0 ₽</RouterLink
+      >
     </div>
     <div class="header__user">
-      <a
-        href="#"
+      <RouterLink
+        to="/login"
         class="header__login"
-        >Войти</a
+        >Войти</RouterLink
       >
     </div>
   </header>
