@@ -55,6 +55,9 @@ it("переносит пиццу в корзину, редактирует её
     .get(".additional-list__counter .counter__button--plus")
     .trigger("click");
   expect(app.get(".header__cart").text()).toContain("1720 ₽");
+  expect(app.get(".header__cart a").attributes("aria-label")).toBe(
+    "Корзина, 1720 ₽",
+  );
   expect(app.get(".footer__price").text()).toContain("1720 ₽");
   await navigate(() => app.get(".cart-list__edit").trigger("click"));
   expect(app.get('[name="pizza_name"]').element.value).toBe("Грибная");
@@ -76,6 +79,9 @@ it("переносит пиццу в корзину, редактирует её
     .trigger("click");
   expect(app.get(".cart__empty").text()).toContain("нет ни одного товара");
   expect(app.get(".header__cart").text()).toContain("0 ₽");
+  expect(app.get(".header__cart a").attributes("aria-label")).toBe(
+    "Корзина, 0 ₽",
+  );
   app.unmount();
 });
 
@@ -105,6 +111,7 @@ it("открывает кабинет после демовхода, оформ�
   await router.push("/profile");
   expect(app.get(".layout__link--active").text()).toBe("Мои данные");
   expect(app.get(".user__name").text()).toContain("Василий");
+  expect(app.get(".user__phone a").attributes("href")).toBe("tel:+79999999999");
   await app.get(".layout__button button").trigger("click");
   for (const [name, value] of [
     ["name", "Работа"],

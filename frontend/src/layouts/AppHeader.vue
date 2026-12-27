@@ -11,7 +11,7 @@
       </RouterLink>
     </div>
     <div class="header__cart">
-      <RouterLink to="/cart" :aria-label="'Корзина, ' + cart.total + ' ₽'"
+      <RouterLink to="/cart" :aria-label="cartLabel"
         >{{ cart.total }} ₽</RouterLink
       >
     </div>
@@ -37,21 +37,23 @@
           <span>{{ profile.user.name }}</span>
         </RouterLink>
         <RouterLink to="/" class="header__logout" @click="logout"
-          ><span>Выйти</span></RouterLink
+          >Выйти</RouterLink
         >
       </template>
-      <RouterLink v-else to="/login" class="header__login"
-        ><span>Войти</span></RouterLink
-      >
+      <RouterLink v-else to="/login" class="header__login">Войти</RouterLink>
     </div>
   </header>
 </template>
 
 <script setup>
+import { computed } from "vue";
 import { useCartStore } from "@/stores/cart";
 import { useProfileStore } from "@/stores/profile";
 const cart = useCartStore();
 const profile = useProfileStore();
+
+const cartLabel = computed(() => `Корзина, ${cart.total} ₽`);
+
 function logout() {
   profile.$reset();
   cart.phone = "";
@@ -120,7 +122,11 @@ function logout() {
   align-items: center;
 
   a {
-    display: block;
+    @include ds.r-s14-h16;
+
+    display: flex;
+    align-items: center;
+    color: ds.$white;
 
     padding-top: 14px;
     padding-right: 20px;
@@ -142,16 +148,6 @@ function logout() {
     &:focus {
       opacity: 0.5;
     }
-  }
-
-  span {
-    @include ds.r-s14-h16;
-
-    display: inline-block;
-
-    vertical-align: middle;
-
-    color: ds.$white;
   }
 }
 

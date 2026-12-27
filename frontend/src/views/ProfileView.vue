@@ -20,8 +20,8 @@
       <div class="user__name">
         <span>{{ user.name }}</span>
       </div>
-      <p class="user__phone">
-        Контактный телефон: <span>{{ user.phone }}</span>
+      <p v-if="phoneHref" class="user__phone">
+        Контактный телефон: <a :href="phoneHref">{{ user.phone }}</a>
       </p>
     </div>
 
@@ -154,12 +154,19 @@
 </template>
 
 <script setup>
+import { computed } from "vue";
 import { storeToRefs } from "pinia";
 import { useProfileStore } from "@/stores/profile";
 import { useCartStore } from "@/stores/cart";
 const profile = useProfileStore();
 const cart = useCartStore();
 const { user, addresses, draft } = storeToRefs(profile);
+
+const phoneHref = computed(() => {
+  const phone = user.value?.phone?.replace(/[\s()-]/g, "");
+  return phone ? "tel:" + phone : null;
+});
+
 function removeAddress(id) {
   if (cart.addressId === id) cart.selectDelivery("pickup");
   profile.removeAddress(id);
@@ -213,7 +220,9 @@ function removeAddress(id) {
   width: 100%;
   margin-top: 20px;
 
-  span {
+  a {
+    color: inherit;
+    text-decoration: underline;
     font-weight: 400;
   }
 }

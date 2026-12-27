@@ -15,6 +15,7 @@ it("меняет макет при переходе между главной, �
   expect(app.get("h1").text()).toBe("Конструктор пиццы");
   expect(app.get(".header__cart a").attributes("href")).toBe("/cart");
   expect(app.get(".header__login").attributes("href")).toBe("/login");
+  expect(app.get(".header__login").text()).toBe("Войти");
   for (const [path, title] of [
     ["/cart", "Корзина"],
     ["/login", "Авторизуйтесь на сайте"],
@@ -29,6 +30,8 @@ it("меняет макет при переходе между главной, �
       profile.startDemo({ id: "demo", name: "Тест" }, [], []);
     await router.push(path);
     expect(app.get("h1").text()).toBe(title);
+    if (path === "/profile")
+      expect(app.find(".user__phone a").exists()).toBe(false);
     expect(app.findAll(".header")).toHaveLength(1);
     expect(app.find(".layout__sidebar").exists()).toBe(
       [
