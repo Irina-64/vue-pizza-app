@@ -50,7 +50,13 @@ it("показывает поля входа, профиль и историю �
   expect(app.get('[name="pass"]').attributes("type")).toBe("password");
   await router.push("/profile");
   expect(app.get(".layout__link--active").text()).toBe("Мои данные");
+
   expect(app.get(".user__name").text()).toContain("Василий");
+  expect(app.get(".header__profile").attributes("aria-label")).toBe(
+    "Василий Ложкин",
+  );
+  expect(app.get(".header__profile img").attributes("alt")).toBe("");
+
   expect(app.get(".user__phone a").attributes("href")).toBe("tel:+79999999999");
   await router.push("/user/orders");
   expect(app.get(".layout__link--active").text()).toBe("История заказов");

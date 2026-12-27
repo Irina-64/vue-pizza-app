@@ -20,10 +20,8 @@
           class="ingredients__counter"
           :model-value="ingredient.quantity"
           :max="MAX_PORTIONS"
-          :label="'порций: ' + ingredient.name"
-          @update:model-value="
-            emit($event > ingredient.quantity ? 'add' : 'remove', ingredient.id)
-          "
+          :label="portionLabel(ingredient)"
+          @update:model-value="changePortions(ingredient, $event)"
         />
       </li>
     </ul>
@@ -37,6 +35,14 @@ import { MAX_PORTIONS } from "./constants";
 
 defineProps({ items: { type: Array, required: true } });
 const emit = defineEmits(["add", "remove"]);
+
+function portionLabel(ingredient) {
+  return "порций: " + ingredient.name;
+}
+function changePortions(ingredient, quantity) {
+  if (quantity === ingredient.quantity) return;
+  emit(quantity > ingredient.quantity ? "add" : "remove", ingredient.id);
+}
 </script>
 
 <style lang="scss" scoped>
