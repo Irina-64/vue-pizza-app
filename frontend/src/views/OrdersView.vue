@@ -1,23 +1,34 @@
 <template>
   <div>
-    <section v-for="order in orders" :key="order.id" class="sheet order">
+    <section
+      v-for="order in orders"
+      :key="order.id"
+      class="sheet order"
+    >
       <div class="order__wrapper">
         <div class="order__number">
           <b>Заказ #{{ order.id }}</b>
         </div>
 
         <div class="order__sum">
-          <span
-            >Сумма заказа:
-            {{ pizzaPrice * (1 + order.quantity) + extrasPrice }} ₽</span
-          >
+          <span>Сумма заказа: {{ order.total }} ₽</span>
         </div>
 
         <div class="order__button">
-          <button type="button" class="button button--border">Удалить</button>
+          <button
+            type="button"
+            class="button button--border"
+          >
+            Удалить
+          </button>
         </div>
         <div class="order__button">
-          <button type="button" class="button">Повторить</button>
+          <button
+            type="button"
+            class="button"
+          >
+            Повторить
+          </button>
         </div>
       </div>
 
@@ -109,12 +120,15 @@
   </div>
 </template>
 <script setup>
+const pizzaPrice = 782;
+const extrasPrice = 56 + 30 + 170;
 const orders = [
   { id: 11199929, quantity: 2 },
   { id: 11199928, quantity: 1 },
-];
-const pizzaPrice = 782;
-const extrasPrice = 56 + 30 + 170;
+].map((order) => ({
+  ...order,
+  total: pizzaPrice * (1 + order.quantity) + extrasPrice,
+}));
 </script>
 <style lang="scss" scoped>
 @use "@/assets/scss/ds-system/ds";

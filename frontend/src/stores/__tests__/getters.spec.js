@@ -1,3 +1,4 @@
+import { captureOrder } from "../pricing";
 import { createPinia } from "pinia";
 import { expect, it } from "vitest";
 import { useDataStore } from "../data";
@@ -41,9 +42,18 @@ it("одинаково считает пиццы и товары в корзин
     misc: [{ miscId: 1, quantity: 1 }],
   };
   cart.$patch(order);
-  profile.orders.push(order);
+  profile.orders.push(captureOrder(order, useDataStore(pinia)));
   expect(cart.total).toBe(1720);
   expect(profile.history[0].total).toBe(cart.total);
   expect(cart.summary.extras[1].quantity).toBe(0);
+
   expect(cart.misc).toHaveLength(1);
+  expect(profile.history[0].extras).toHaveLength(1);
+  const data = useDataStore(pinia);
+  data.doughs[0].price += 10;
+  data.misc[0].price += 5;
+  expect(cart.total).toBe(1765);
+  expect(profile.history[0].total).toBe(1720);
+  expect(profile.history[0].pizzas[0].price).toBe(832);
+  expect(profile.history[0].extras[0].price).toBe(56);
 });
