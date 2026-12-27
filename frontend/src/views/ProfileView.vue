@@ -12,7 +12,7 @@
         <img
           src="@/assets/img/users/user5@2x.jpg"
           srcset="@/assets/img/users/user5@4x.jpg"
-          alt="Василий Ложкин"
+          alt=""
           width="72"
           height="72"
         />
@@ -30,7 +30,10 @@
         <div class="address-form__header">
           <b>Адрес №1. Тест</b>
           <div class="address-form__edit">
-            <button type="button" class="icon">
+            <button
+              type="button"
+              class="icon"
+            >
               <span class="visually-hidden">Изменить адрес</span>
             </button>
           </div>
@@ -41,7 +44,10 @@
     </div>
 
     <div class="layout__address">
-      <form class="address-form address-form--opened sheet" @submit.prevent>
+      <form
+        class="address-form address-form--opened sheet"
+        @submit.prevent
+      >
         <div class="address-form__header">
           <b>Адрес №2</b>
         </div>
@@ -103,16 +109,27 @@
         </div>
 
         <div class="address-form__buttons">
-          <button type="button" class="button button--transparent">
+          <button
+            type="button"
+            class="button button--transparent"
+          >
             Удалить
           </button>
-          <button type="submit" class="button">Сохранить</button>
+          <button
+            type="submit"
+            class="button"
+          >
+            Сохранить
+          </button>
         </div>
       </form>
     </div>
 
     <div class="layout__button">
-      <button type="button" class="button button--border">
+      <button
+        type="button"
+        class="button button--border"
+      >
         Добавить новый адрес
       </button>
     </div>

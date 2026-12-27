@@ -1,3 +1,4 @@
+import { useDataStore } from "../data";
 import { createPinia } from "pinia";
 import { expect, it } from "vitest";
 import { usePizzaStore } from "../pizza";
@@ -93,4 +94,79 @@ it("изменяет адрес после сохранения и позвол�
   expect(profile.addresses[0].building).toBe("2");
   profile.removeAddress(1);
   expect(profile.addresses).toEqual([]);
+});
+function savedOrder() {
+  const { pizza, cart, profile } = setup();
+  const addr = {
+    id: 1,
+    userId: "demo",
+    name: "Дом",
+    street: "Садовая",
+    building: "3",
+    flat: "4",
+    comment: "Вход со двора",
+  };
+  profile.startDemo({ id: "demo" }, [addr], []);
+  pizza.name = "Пицца";
+  cart.savePizza();
+  cart.selectDelivery(1);
+  profile.recordOrder(cart.snapshot(profile.addresses[0]));
+  cart.$reset();
+  return { cart, profile, order: profile.orders[0] };
+}
+it("повторяет заказ по сохранённому адресу и пересчитывает только корзину", () => {
+  const { cart, profile, order } = savedOrder();
+  useDataStore().doughs[0].price += 10;
+  cart.repeat(order);
+  expect(cart.addressId).toBe(1);
+  expect(cart.address).toBeNull();
+  expect(cart.total).toBe(720);
+  expect(profile.history[0].total).toBe(700);
+});
+it.each(["изменён", "удалён"])(
+  "восстанавливает редактируемую копию, если адрес %s",
+  (state) => {
+    const { cart, profile, order } = savedOrder();
+    if (state === "удалён") profile.removeAddress(1);
+    else profile.addresses[0].building = "5";
+    cart.repeat(order);
+    expect(cart.addressId).toBeNull();
+    expect(cart.address).toEqual({
+      name: "Дом",
+      street: "Садовая",
+      building: "3",
+      flat: "4",
+      comment: "Вход со двора",
+    });
+    cart.address.street = "Другая";
+    expect(order.address.street).toBe("Садовая");
+  },
+);
+it("восстанавливает самовывоз вместо ранее выбранной доставки", () => {
+  const { cart, order } = savedOrder();
+  cart.selectDelivery("new");
+  cart.repeat({ ...order, address: null, addressId: null });
+  expect(cart.addressId).toBeNull();
+  expect(cart.address).toBeNull();
+});
+it("сохраняет цены при загрузке демоистории и повторяет заказ по новым ценам", () => {
+  const { profile, cart, order } = savedOrder();
+  const price = profile.history[0].total;
+  useDataStore().sauces[0].price += 15;
+  profile.startDemo({ id: "demo" }, [], [order]);
+  cart.repeat(profile.history[0]);
+  expect(profile.history[0].total).toBe(price);
+  expect(cart.total).toBe(price + 30);
+});
+it("сохраняет разные ключи двух одинаковых пицц после изменения порядка", () => {
+  const { cart, profile, order } = savedOrder();
+  cart.repeat(order);
+  cart.repeat(order);
+  profile.recordOrder(cart.snapshot(null));
+  const ids = profile.history[0].pizzas.map((item) => item.id);
+  expect(new Set(ids).size).toBe(2);
+  profile.orders[0].pizzas.reverse();
+  expect(profile.history[0].pizzas.map((item) => item.id)).toEqual(
+    ids.reverse(),
+  );
 });

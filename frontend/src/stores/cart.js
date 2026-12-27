@@ -1,8 +1,14 @@
+import { useProfileStore } from "./profile";
 import { defineStore } from "pinia";
 import { useDataStore } from "./data";
 import { describeOrder } from "./pricing";
 import { usePizzaStore } from "./pizza";
-import { changeQuantity, pizzaRecipe, newAddress } from "./order";
+import {
+  changeQuantity,
+  pizzaRecipe,
+  newAddress,
+  restoreDelivery,
+} from "./order";
 
 export const useCartStore = defineStore("cart", {
   state: () => ({
@@ -74,8 +80,13 @@ export const useCartStore = defineStore("cart", {
         this.setMiscQuantity(miscId, current + quantity);
       }
       this.phone = order.phone;
-      this.addressId = null;
-      this.address = order.address ? { ...order.address } : null;
+
+      const profile = useProfileStore();
+      const addresses =
+        profile.user && profile.user.id === order.userId
+          ? profile.addresses
+          : [];
+      this.$patch(restoreDelivery(order, addresses));
     },
   },
 });
