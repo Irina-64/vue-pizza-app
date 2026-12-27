@@ -3,7 +3,7 @@
     <button
       type="button"
       class="counter__button counter__button--minus"
-      :aria-label="'Уменьшить количество ' + label"
+      :aria-label="decreaseLabel"
       :disabled="modelValue <= min"
       @click="change(-1)"
     >
@@ -12,7 +12,7 @@
     <input
       type="text"
       class="counter__input"
-      :aria-label="'Количество ' + label"
+      :aria-label="quantityLabel"
       :value="modelValue"
       readonly
     />
@@ -20,7 +20,7 @@
       type="button"
       class="counter__button counter__button--plus"
       :class="{ 'counter__button--orange': orange }"
-      :aria-label="'Увеличить количество ' + label"
+      :aria-label="increaseLabel"
       :disabled="modelValue >= max"
       @click="change(1)"
     >
@@ -30,6 +30,8 @@
 </template>
 
 <script setup>
+import { computed } from "vue";
+
 const props = defineProps({
   modelValue: { type: Number, required: true },
   label: { type: String, required: true },
@@ -38,6 +40,11 @@ const props = defineProps({
   orange: Boolean,
 });
 const emit = defineEmits(["update:modelValue"]);
+
+const decreaseLabel = computed(() => "Уменьшить количество " + props.label);
+const quantityLabel = computed(() => "Количество " + props.label);
+const increaseLabel = computed(() => "Увеличить количество " + props.label);
+
 function change(delta) {
   const next = props.modelValue + delta;
   if (next >= props.min && next <= props.max) emit("update:modelValue", next);

@@ -1,17 +1,30 @@
 <template>
-  <form class="layout-form" @submit.prevent>
+  <form
+    class="layout-form"
+    @submit.prevent
+  >
     <main class="content cart">
       <div class="container">
         <div class="cart__title">
           <h1 class="title title--big">Корзина</h1>
         </div>
 
-        <div v-if="!total" class="sheet cart__empty">
+        <div
+          v-if="!total"
+          class="sheet cart__empty"
+        >
           <p>В корзине нет ни одного товара</p>
         </div>
         <template v-else>
-          <ul v-if="pizzas.length" class="cart-list sheet">
-            <li v-for="pizza in pizzas" :key="pizza.id" class="cart-list__item">
+          <ul
+            v-if="pizzas.length"
+            class="cart-list sheet"
+          >
+            <li
+              v-for="pizza in pizzas"
+              :key="pizza.id"
+              class="cart-list__item"
+            >
               <div class="product cart-list__product">
                 <img
                   src="@/assets/img/product.svg"
@@ -40,7 +53,12 @@
                 <b>{{ pizza.price * pizza.quantity }} ₽</b>
               </div>
               <div class="cart-list__button">
-                <button type="button" class="cart-list__edit">Изменить</button>
+                <button
+                  type="button"
+                  class="cart-list__edit"
+                >
+                  Изменить
+                </button>
               </div>
             </li>
           </ul>
@@ -79,7 +97,11 @@
               <label class="cart-form__select">
                 <span class="cart-form__label">Получение заказа:</span>
 
-                <select v-model="delivery" name="delivery" class="select">
+                <select
+                  v-model="delivery"
+                  name="delivery"
+                  class="select"
+                >
                   <option value="1">Заберу сам</option>
                   <option value="2">Новый адрес</option>
                   <option value="3">Дом</option>
@@ -96,10 +118,11 @@
                 />
               </label>
 
-              <div v-if="delivery !== '1'" class="cart-form__address">
-                <span class="cart-form__label"
-                  >{{ delivery === "3" ? "Дом" : "Новый адрес" }}:</span
-                >
+              <div
+                v-if="delivery !== '1'"
+                class="cart-form__address"
+              >
+                <span class="cart-form__label">{{ deliveryName }}:</span>
 
                 <div class="cart-form__input">
                   <label class="input">
@@ -107,8 +130,8 @@
                     <input
                       type="text"
                       name="street"
-                      :value="delivery === '3' ? address.street : ''"
-                      :readonly="delivery === '3'"
+                      :value="displayAddress.street"
+                      :readonly="isSavedAddress"
                       required
                     />
                   </label>
@@ -120,8 +143,8 @@
                     <input
                       type="text"
                       name="house"
-                      :value="delivery === '3' ? address.house : ''"
-                      :readonly="delivery === '3'"
+                      :value="displayAddress.house"
+                      :readonly="isSavedAddress"
                       required
                     />
                   </label>
@@ -133,8 +156,8 @@
                     <input
                       type="text"
                       name="apartment"
-                      :value="delivery === '3' ? address.apartment : ''"
-                      :readonly="delivery === '3'"
+                      :value="displayAddress.apartment"
+                      :readonly="isSavedAddress"
                     />
                   </label>
                 </div>
@@ -146,7 +169,9 @@
     </main>
     <section class="footer">
       <div class="footer__more">
-        <RouterLink to="/" class="button button--border button--arrow"
+        <RouterLink
+          to="/"
+          class="button button--border button--arrow"
           >Хочу еще одну</RouterLink
         >
       </div>
@@ -157,14 +182,22 @@
         <b>Итого: {{ total }} ₽</b>
       </div>
 
-      <div v-if="total" class="footer__submit">
-        <button type="submit" class="button">Оформить заказ</button>
+      <div
+        v-if="total"
+        class="footer__submit"
+      >
+        <button
+          type="submit"
+          class="button"
+        >
+          Оформить заказ
+        </button>
       </div>
     </section>
   </form>
 </template>
 <script setup>
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import AppCounter from "@/common/components/AppCounter.vue";
 import { pizzas, extras, total, updatePizza } from "@/mocks/cart";
 import cola from "@/assets/img/cola.svg";
@@ -174,6 +207,12 @@ import sauce from "@/assets/img/sauce.svg";
 const images = { cola, potato, sauce };
 const delivery = ref("1");
 const address = { street: "Невский пр.", house: "22", apartment: "46" };
+
+const isSavedAddress = computed(() => delivery.value === "3");
+const deliveryName = computed(() =>
+  isSavedAddress.value ? "Дом" : "Новый адрес",
+);
+const displayAddress = computed(() => (isSavedAddress.value ? address : {}));
 </script>
 
 <style lang="scss" scoped>
