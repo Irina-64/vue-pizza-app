@@ -1,5 +1,8 @@
 <template>
-  <div @dragover.prevent @drop.prevent="onDrop">
+  <div
+    @dragover.prevent
+    @drop.prevent="onDrop"
+  >
     <slot />
   </div>
 </template>

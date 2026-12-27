@@ -1,6 +1,9 @@
 <template>
   <main class="layout">
-    <nav class="layout__sidebar" aria-label="Личный кабинет">
+    <nav
+      class="layout__sidebar"
+      aria-label="Личный кабинет"
+    >
       <RouterLink
         to="/orders"
         active-class="layout__link--active"

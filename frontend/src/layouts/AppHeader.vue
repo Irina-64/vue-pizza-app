@@ -1,7 +1,10 @@
 <template>
   <header class="header">
     <div class="header__logo">
-      <RouterLink to="/" class="logo">
+      <RouterLink
+        to="/"
+        class="logo"
+      >
         <img
           src="@/assets/img/logo.svg"
           alt="V!U!E! Pizza logo"
@@ -11,10 +14,18 @@
       </RouterLink>
     </div>
     <div class="header__cart">
-      <RouterLink to="/cart" aria-label="Корзина">0 ₽</RouterLink>
+      <RouterLink
+        to="/cart"
+        aria-label="Корзина"
+        >0 ₽</RouterLink
+      >
     </div>
     <div class="header__user">
-      <RouterLink to="/login" class="header__login">Войти</RouterLink>
+      <RouterLink
+        to="/login"
+        class="header__login"
+        >Войти</RouterLink
+      >
     </div>
   </header>
 </template>
