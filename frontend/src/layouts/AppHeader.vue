@@ -11,9 +11,7 @@
       </RouterLink>
     </div>
     <div class="header__cart">
-      <RouterLink to="/cart" :aria-label="'Корзина, ' + total + ' ₽'"
-        >{{ total }} ₽</RouterLink
-      >
+      <RouterLink to="/cart" :aria-label="cartLabel">{{ total }} ₽</RouterLink>
     </div>
     <div class="header__user">
       <template v-if="$route.name !== 'home'">
@@ -36,19 +34,18 @@
           </picture>
           <span>Василий Ложкин</span>
         </RouterLink>
-        <RouterLink to="/" class="header__logout"
-          ><span>Выйти</span></RouterLink
-        >
+        <RouterLink to="/" class="header__logout">Выйти</RouterLink>
       </template>
-      <RouterLink v-else to="/login" class="header__login"
-        ><span>Войти</span></RouterLink
-      >
+      <RouterLink v-else to="/login" class="header__login">Войти</RouterLink>
     </div>
   </header>
 </template>
 
 <script setup>
+import { computed } from "vue";
 import { total } from "@/mocks/cart";
+
+const cartLabel = computed(() => `Корзина, ${total.value} ₽`);
 </script>
 <style lang="scss" scoped>
 @use "@/assets/scss/ds-system/ds";
@@ -112,7 +109,11 @@ import { total } from "@/mocks/cart";
   align-items: center;
 
   a {
-    display: block;
+    @include ds.r-s14-h16;
+
+    display: flex;
+    align-items: center;
+    color: ds.$white;
 
     padding-top: 14px;
     padding-right: 20px;
@@ -134,16 +135,6 @@ import { total } from "@/mocks/cart";
     &:focus {
       opacity: 0.5;
     }
-  }
-
-  span {
-    @include ds.r-s14-h16;
-
-    display: inline-block;
-
-    vertical-align: middle;
-
-    color: ds.$white;
   }
 }
 
