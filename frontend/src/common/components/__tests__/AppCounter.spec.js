@@ -23,3 +23,17 @@ it("без заданного максимума позволяет добави
   await counter.get(".counter__button--orange").trigger("click");
   expect(counter.emitted("update:modelValue")).toEqual([[4]]);
 });
+
+it("обновляет доступные имена при изменении подписи счётчика", async () => {
+  const counter = mount(AppCounter, {
+    props: { label: "пицц", modelValue: 1 },
+  });
+  expect(counter.get("input").attributes("aria-label")).toBe("Количество пицц");
+  await counter.setProps({ label: "соусов" });
+  expect(counter.get("input").attributes("aria-label")).toBe(
+    "Количество соусов",
+  );
+  expect(
+    counter.findAll("button").map((button) => button.attributes("aria-label")),
+  ).toEqual(["Уменьшить количество соусов", "Увеличить количество соусов"]);
+});

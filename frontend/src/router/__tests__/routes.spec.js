@@ -11,7 +11,14 @@ it("меняет макет при переходе между главной, �
   const profile = useProfileStore(pinia);
   const router = createRouter({ history: createMemoryHistory(), routes });
   await router.push("/");
-  const app = mount(App, { global: { plugins: [pinia, router] } });
+
+  const root = document.createElement("div");
+  root.id = "app";
+  document.body.append(root);
+  const app = mount(App, {
+    attachTo: root,
+    global: { plugins: [pinia, router] },
+  });
   expect(app.get("h1").text()).toBe("Конструктор пиццы");
   expect(app.get(".header__cart a").attributes("href")).toBe("/cart");
   expect(app.get(".header__login").attributes("href")).toBe("/login");
@@ -29,7 +36,10 @@ it("меняет макет при переходе между главной, �
     if (path === "/user")
       profile.startDemo({ id: "demo", name: "Тест" }, [], []);
     await router.push(path);
+
     expect(app.get("h1").text()).toBe(title);
+    expect(document.activeElement).toBe(app.get("h1").element);
+
     if (path === "/profile")
       expect(app.find(".user__phone a").exists()).toBe(false);
     expect(app.findAll(".header")).toHaveLength(1);
@@ -44,4 +54,5 @@ it("меняет макет при переходе между главной, �
     );
   }
   app.unmount();
+  root.remove();
 });

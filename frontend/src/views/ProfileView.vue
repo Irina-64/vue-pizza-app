@@ -1,6 +1,9 @@
 <template>
   <div>
-    <div v-if="user" class="user">
+    <div
+      v-if="user"
+      class="user"
+    >
       <picture>
         <source
           type="image/webp"
@@ -12,7 +15,7 @@
         <img
           src="@/assets/img/users/user5@2x.jpg"
           srcset="@/assets/img/users/user5@4x.jpg"
-          :alt="user.name"
+          alt=""
           width="72"
           height="72"
         />
@@ -20,7 +23,10 @@
       <div class="user__name">
         <span>{{ user.name }}</span>
       </div>
-      <p v-if="phoneHref" class="user__phone">
+      <p
+        v-if="phoneHref"
+        class="user__phone"
+      >
         Контактный телефон: <a :href="phoneHref">{{ user.phone }}</a>
       </p>
     </div>
@@ -51,13 +57,16 @@
       </div>
     </div>
 
-    <div v-if="draft" class="layout__address">
+    <div
+      v-if="draft"
+      class="layout__address"
+    >
       <form
         class="address-form address-form--opened sheet"
         @submit.prevent="profile.saveAddress"
       >
         <div class="address-form__header">
-          <b>{{ draft.id ? "Изменить адрес" : "Новый адрес" }}</b>
+          <b>{{ formTitle }}</b>
         </div>
 
         <div class="address-form__wrapper">
@@ -136,12 +145,20 @@
             @click="profile.draft = null"
           >
             Отмена</button
-          ><button type="submit" class="button">Сохранить</button>
+          ><button
+            type="submit"
+            class="button"
+          >
+            Сохранить
+          </button>
         </div>
       </form>
     </div>
 
-    <div v-else class="layout__button">
+    <div
+      v-else
+      class="layout__button"
+    >
       <button
         type="button"
         class="button button--border"
@@ -162,6 +179,9 @@ const profile = useProfileStore();
 const cart = useCartStore();
 const { user, addresses, draft } = storeToRefs(profile);
 
+const formTitle = computed(() =>
+  draft.value?.id ? "Изменить адрес" : "Новый адрес",
+);
 const phoneHref = computed(() => {
   const phone = user.value?.phone?.replace(/[\s()-]/g, "");
   return phone ? "tel:" + phone : null;

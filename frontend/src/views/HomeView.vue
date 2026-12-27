@@ -1,6 +1,6 @@
 <template>
   <main class="content">
-    <form @submit.prevent="cart.savePizza() && $router.push('/cart')">
+    <form @submit.prevent="submitPizza">
       <div class="content__wrapper">
         <h1 class="title title--big">Конструктор пиццы</h1>
 
@@ -8,7 +8,10 @@
           <div class="sheet">
             <h2 class="title title--small sheet__title">Выберите тесто</h2>
 
-            <DoughSelector v-model="pizza.doughId" :items="data.doughs" />
+            <DoughSelector
+              v-model="pizza.doughId"
+              :items="data.doughs"
+            />
           </div>
         </div>
 
@@ -16,7 +19,10 @@
           <div class="sheet">
             <h2 class="title title--small sheet__title">Выберите размер</h2>
 
-            <DiameterSelector v-model="pizza.sizeId" :items="data.sizes" />
+            <DiameterSelector
+              v-model="pizza.sizeId"
+              :items="data.sizes"
+            />
           </div>
         </div>
 
@@ -27,7 +33,10 @@
             </h2>
 
             <div class="sheet__content ingredients">
-              <SauceSelector v-model="pizza.sauceId" :items="data.sauces" />
+              <SauceSelector
+                v-model="pizza.sauceId"
+                :items="data.sauces"
+              />
               <IngredientsSelector
                 :items="pizza.ingredientItems"
                 @add="pizza.changeIngredient($event, 1)"
@@ -57,7 +66,11 @@
           />
           <div class="content__result">
             <p aria-live="polite">Итого: {{ pizza.price }} ₽</p>
-            <button type="submit" class="button" :disabled="!pizza.canSubmit">
+            <button
+              type="submit"
+              class="button"
+              :disabled="!pizza.canSubmit"
+            >
               Готовьте!
             </button>
           </div>
@@ -68,6 +81,7 @@
 </template>
 
 <script setup>
+import { useRouter } from "vue-router";
 import { usePizzaStore } from "@/stores/pizza";
 import { useCartStore } from "@/stores/cart";
 import { useDataStore } from "@/stores/data";
@@ -76,9 +90,14 @@ import DiameterSelector from "@/modules/constructor/DiameterSelector.vue";
 import SauceSelector from "@/modules/constructor/SauceSelector.vue";
 import IngredientsSelector from "@/modules/constructor/IngredientsSelector.vue";
 import PizzaConstructor from "@/modules/constructor/PizzaConstructor.vue";
+const router = useRouter();
 const pizza = usePizzaStore();
 const cart = useCartStore();
 const data = useDataStore();
+
+function submitPizza() {
+  if (cart.savePizza()) router.push("/cart");
+}
 </script>
 
 <style lang="scss" scoped>

@@ -23,31 +23,38 @@
           </button>
         </div>
         <div class="order__button">
-          <button type="button" class="button" @click="repeat(order.id)">
+          <button
+            type="button"
+            class="button"
+            @click="repeat(order)"
+          >
             Повторить
           </button>
         </div>
       </div>
       <ul class="order__list">
         <li
-          v-for="(pizza, index) in order.pizzas"
-          :key="pizza.id ?? index"
+          v-for="pizza in order.pizzas"
+          :key="pizza.id"
           class="order__item"
         >
           <PizzaProduct :pizza="pizza" />
           <p class="order__price">{{ pizza.quantity }} × {{ pizza.price }} ₽</p>
         </li>
       </ul>
-      <ul v-if="order.misc.length" class="order__additional">
+      <ul
+        v-if="order.extras.length"
+        class="order__additional"
+      >
         <li
-          v-for="extra in order.extras.filter((item) => item.quantity)"
+          v-for="extra in order.extras"
           :key="extra.id"
         >
           <img
             :src="images[extra.image]"
             width="20"
             height="30"
-            :alt="extra.name"
+            alt=""
           />
           <p>
             <span>{{ extra.name }}</span
@@ -55,14 +62,22 @@
           </p>
         </li>
       </ul>
-      <p v-if="order.address" class="order__address">
+      <p
+        v-if="order.address"
+        class="order__address"
+      >
         Адрес доставки: {{ order.address.street }}, д.
         {{ order.address.building
         }}<template v-if="order.address.flat"
           >, кв. {{ order.address.flat }}</template
         >
       </p>
-      <p v-else class="order__address">Самовывоз</p>
+      <p
+        v-else
+        class="order__address"
+      >
+        Самовывоз
+      </p>
     </section>
   </div>
 </template>
@@ -75,8 +90,8 @@ import { useCartStore } from "@/stores/cart";
 const router = useRouter();
 const profile = useProfileStore();
 const cart = useCartStore();
-function repeat(id) {
-  cart.repeat(profile.orders.find((order) => order.id === id));
+function repeat(order) {
+  cart.repeat(order);
   router.push("/cart");
 }
 </script>

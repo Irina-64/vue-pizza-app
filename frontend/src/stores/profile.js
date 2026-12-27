@@ -1,24 +1,23 @@
 import { defineStore } from "pinia";
 import { useDataStore } from "./data";
-import { describeOrder } from "./pricing";
+import { captureOrder, historyEntry } from "./pricing";
 import { newAddress } from "./order";
 
 export const useProfileStore = defineStore("profile", {
   state: () => ({ draft: null, user: null, addresses: [], orders: [] }),
   getters: {
     isLoggedIn: (state) => Boolean(state.user),
-    history: (state) =>
-      state.orders.map((order) => ({
-        ...order,
-        ...describeOrder(order, useDataStore()),
-      })),
+    history: (state) => state.orders.map(historyEntry),
   },
   actions: {
     startDemo(user, addresses, orders) {
       this.$reset();
       this.user = { ...user };
       this.addresses = addresses.map((address) => ({ ...address }));
-      this.orders = [...orders];
+      const data = useDataStore();
+      this.orders = orders.map((order) =>
+        captureOrder({ ...order, userId: user.id }, data),
+      );
     },
     editAddress(address) {
       this.draft = address ? { ...address } : newAddress();
@@ -51,7 +50,9 @@ export const useProfileStore = defineStore("profile", {
     recordOrder(order) {
       if (!this.user) return;
       const id = Math.max(0, ...this.orders.map((item) => item.id)) + 1;
-      this.orders.unshift({ ...order, id, userId: this.user.id });
+      this.orders.unshift(
+        captureOrder({ ...order, id, userId: this.user.id }, useDataStore()),
+      );
     },
     removeOrder(id) {
       this.orders = this.orders.filter((order) => order.id !== id);

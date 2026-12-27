@@ -110,7 +110,13 @@ it("открывает кабинет после демовхода, оформ�
   await navigate(() => app.get("form").trigger("submit"));
   await router.push("/profile");
   expect(app.get(".layout__link--active").text()).toBe("Мои данные");
+
   expect(app.get(".user__name").text()).toContain("Василий");
+  expect(app.get(".header__profile").attributes("aria-label")).toBe(
+    "Василий Ложкин",
+  );
+  expect(app.get(".header__profile img").attributes("alt")).toBe("");
+
   expect(app.get(".user__phone a").attributes("href")).toBe("tel:+79999999999");
   await app.get(".layout__button button").trigger("click");
   for (const [name, value] of [
@@ -131,11 +137,18 @@ it("открывает кабинет после демовхода, оформ�
   await navigate(() => app.get(".popup .button").trigger("click"));
   expect(app.get(".layout__link--active").text()).toBe("История заказов");
   expect(app.findAll(".order")).toHaveLength(3);
+
   expect(app.get(".order__sum").text()).toContain("832 ₽");
+  expect(app.get(".order").find(".order__additional").exists()).toBe(false);
+
   await navigate(() =>
     app.findAll(".order__button button")[1].trigger("click"),
   );
+
   expect(cart.total).toBe(832);
+  expect(app.get('[name="street"]').element.value).toBe("Садовая");
+  expect(app.get('[name="street"]').element.readOnly).toBe(true);
+  expect(app.findAll(".additional-list__item")).toHaveLength(3);
   await router.push("/user/orders");
   await app.get(".order__button button").trigger("click");
   expect(app.findAll(".order")).toHaveLength(2);

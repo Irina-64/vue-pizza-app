@@ -1,7 +1,10 @@
 <template>
   <header class="header">
     <div class="header__logo">
-      <RouterLink to="/" class="logo">
+      <RouterLink
+        to="/"
+        class="logo"
+      >
         <img
           src="@/assets/img/logo.svg"
           alt="V!U!E! Pizza logo"
@@ -11,13 +14,19 @@
       </RouterLink>
     </div>
     <div class="header__cart">
-      <RouterLink to="/cart" :aria-label="cartLabel"
+      <RouterLink
+        to="/cart"
+        :aria-label="cartLabel"
         >{{ cart.total }} ₽</RouterLink
       >
     </div>
     <div class="header__user">
       <template v-if="profile.isLoggedIn">
-        <RouterLink class="header__profile" to="/profile">
+        <RouterLink
+          class="header__profile"
+          to="/profile"
+          :aria-label="profile.user.name"
+        >
           <picture>
             <source
               type="image/webp"
@@ -29,18 +38,26 @@
             <img
               src="@/assets/img/users/user5.jpg"
               srcset="@/assets/img/users/user5@2x.jpg"
-              :alt="profile.user.name"
+              alt=""
               width="32"
               height="32"
             />
           </picture>
           <span>{{ profile.user.name }}</span>
         </RouterLink>
-        <RouterLink to="/" class="header__logout" @click="logout"
+        <RouterLink
+          to="/"
+          class="header__logout"
+          @click="logout"
           >Выйти</RouterLink
         >
       </template>
-      <RouterLink v-else to="/login" class="header__login">Войти</RouterLink>
+      <RouterLink
+        v-else
+        to="/login"
+        class="header__login"
+        >Войти</RouterLink
+      >
     </div>
   </header>
 </template>

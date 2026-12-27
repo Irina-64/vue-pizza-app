@@ -5,16 +5,13 @@
       class="product__img"
       width="56"
       height="56"
-      :alt="pizza.name"
+      alt=""
     />
     <div class="product__text">
       <h2>{{ pizza.name }}</h2>
       <ul>
-        <li>
-          {{ pizza.size.name }}, на
-          {{ pizza.dough.value === "light" ? "тонком" : "толстом" }} тесте
-        </li>
-        <li>Соус: {{ pizza.sauce.name.toLowerCase() }}</li>
+        <li>{{ pizza.size.name }}, на {{ doughName }} тесте</li>
+        <li>Соус: {{ sauceName }}</li>
         <li v-if="pizza.fillings.length">Начинка: {{ filling }}</li>
       </ul>
     </div>
@@ -23,6 +20,10 @@
 <script setup>
 import { computed } from "vue";
 const props = defineProps({ pizza: { type: Object, required: true } });
+const doughName = computed(() =>
+  props.pizza.dough.value === "light" ? "тонком" : "толстом",
+);
+const sauceName = computed(() => props.pizza.sauce.name.toLowerCase());
 const filling = computed(() =>
   props.pizza.fillings
     .map(

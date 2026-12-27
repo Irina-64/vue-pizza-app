@@ -26,3 +26,39 @@ export function describeOrder(order, data) {
   }));
   return { pizzas, extras, total: subtotal(pizzas) + subtotal(extras) };
 }
+
+// Фиксируем цены и состав один раз, когда заказ попадает в историю.
+export function captureOrder(order, data) {
+  const { pizzas, extras } = describeOrder(order, data);
+  let nextLine = 1;
+  return {
+    ...order,
+    address: order.address ? { ...order.address } : null,
+    pizzas: pizzas.map((line, position) => ({
+      ...line,
+      id: line.id ?? "local-" + nextLine++,
+      price: order.pizzas[position].price ?? line.price,
+      dough: { ...line.dough },
+      sauce: { ...line.sauce },
+      size: { ...line.size },
+      ingredients: line.ingredients.map((item) => ({ ...item })),
+    })),
+    misc: extras
+      .filter((item) => item.quantity > 0)
+      .map((item) => ({
+        ...item,
+        miscId: item.id,
+        price:
+          order.misc.find((line) => line.miscId === item.id)?.price ??
+          item.price,
+      })),
+  };
+}
+
+export function historyEntry(order) {
+  return {
+    ...order,
+    extras: order.misc,
+    total: subtotal(order.pizzas) + subtotal(order.misc),
+  };
+}

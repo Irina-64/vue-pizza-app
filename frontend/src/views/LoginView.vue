@@ -1,6 +1,9 @@
 <template>
   <main class="sign-form">
-    <RouterLink to="/" class="close close--white">
+    <RouterLink
+      to="/"
+      class="close close--white"
+    >
       <span class="visually-hidden">Закрыть форму авторизации</span>
     </RouterLink>
     <div class="sign-form__title">
@@ -33,7 +36,12 @@
           />
         </label>
       </div>
-      <button type="submit" class="button">Войти в демопрофиль</button>
+      <button
+        type="submit"
+        class="button"
+      >
+        Войти в демопрофиль
+      </button>
     </form>
   </main>
 </template>

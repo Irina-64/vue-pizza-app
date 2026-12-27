@@ -23,3 +23,16 @@ export function changeQuantity(items, key, id, quantity) {
 export function newAddress() {
   return { name: "", street: "", building: "", flat: "", comment: "" };
 }
+
+export function restoreDelivery(order, addresses) {
+  const { address, addressId } = order;
+  if (!address) return { addressId: null, address: null };
+  const saved = addresses.find((item) => item.id === addressId);
+  const copy = newAddress();
+  const fields = Object.keys(copy);
+  for (const field of fields) copy[field] = address[field] ?? "";
+  if (saved && fields.every((field) => (saved[field] ?? "") === copy[field])) {
+    return { addressId: saved.id, address: null };
+  }
+  return { addressId: null, address: copy };
+}

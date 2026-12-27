@@ -1,18 +1,34 @@
 <template>
-  <form class="layout-form" @submit.prevent="confirmOrder">
+  <form
+    class="layout-form"
+    @submit.prevent="confirmOrder"
+  >
     <main class="content cart">
       <div class="container">
         <div class="cart__title">
           <h1 class="title title--big">Корзина</h1>
         </div>
 
-        <div v-if="!total" class="sheet cart__empty">
+        <div
+          v-if="!total"
+          class="sheet cart__empty"
+        >
           <p>В корзине нет ни одного товара</p>
         </div>
         <template v-else>
-          <ul v-if="pizzas.length" class="cart-list sheet">
-            <li v-for="pizza in pizzas" :key="pizza.id" class="cart-list__item">
-              <PizzaProduct class="cart-list__product" :pizza="pizza" />
+          <ul
+            v-if="pizzas.length"
+            class="cart-list sheet"
+          >
+            <li
+              v-for="pizza in pizzas"
+              :key="pizza.id"
+              class="cart-list__item"
+            >
+              <PizzaProduct
+                class="cart-list__product"
+                :pizza="pizza"
+              />
               <AppCounter
                 class="cart-list__counter"
                 :label="pizza.name"
@@ -46,7 +62,7 @@
                     :src="images[extra.image]"
                     width="39"
                     height="60"
-                    :alt="extra.name"
+                    alt=""
                   />
                   <span>{{ extra.name }}</span>
                 </p>
@@ -59,11 +75,7 @@
                     @update:model-value="cart.setMiscQuantity(extra.id, $event)"
                   />
                   <div class="additional-list__price">
-                    <b>{{
-                      extra.quantity
-                        ? extra.price * extra.quantity + " ₽"
-                        : extra.price + " ₽/шт."
-                    }}</b>
+                    <b>{{ extraPrice(extra) }}</b>
                   </div>
                 </div>
               </li>
@@ -74,7 +86,11 @@
               <label class="cart-form__select">
                 <span class="cart-form__label">Получение заказа:</span>
 
-                <select v-model="delivery" name="delivery" class="select">
+                <select
+                  v-model="delivery"
+                  name="delivery"
+                  class="select"
+                >
                   <option value="pickup">Заберу сам</option>
                   <option value="new">Новый адрес</option>
                   <option
@@ -98,10 +114,11 @@
                 />
               </label>
 
-              <div v-if="address" class="cart-form__address">
-                <span class="cart-form__label"
-                  >{{ cart.addressId ? address.name : "Новый адрес" }}:</span
-                >
+              <div
+                v-if="address"
+                class="cart-form__address"
+              >
+                <span class="cart-form__label">{{ deliveryName }}:</span>
 
                 <div class="cart-form__input">
                   <label class="input">
@@ -162,8 +179,16 @@
         <b>Итого: {{ total }} ₽</b>
       </div>
 
-      <div v-if="total" class="footer__submit">
-        <button type="submit" class="button">Оформить заказ</button>
+      <div
+        v-if="total"
+        class="footer__submit"
+      >
+        <button
+          type="submit"
+          class="button"
+        >
+          Оформить заказ
+        </button>
       </div>
     </section>
   </form>
@@ -181,9 +206,18 @@
     >
       ×
     </button>
-    <h2 id="thanks" class="title">Спасибо за заказ</h2>
+    <h2
+      id="thanks"
+      class="title"
+    >
+      Спасибо за заказ
+    </h2>
     <p>Это учебный заказ. Данные не отправляются на сервер.</p>
-    <button type="button" class="button" @click="complete">
+    <button
+      type="button"
+      class="button"
+      @click="complete"
+    >
       Отлично, я жду!
     </button>
   </dialog>
@@ -216,6 +250,12 @@ const address = computed(() =>
     ? profile.addresses.find((item) => item.id === cart.addressId)
     : cart.address,
 );
+const deliveryName = computed(() =>
+  cart.addressId ? address.value?.name : "Новый адрес",
+);
+function extraPrice({ price, quantity }) {
+  return quantity ? price * quantity + " ₽" : price + " ₽/шт.";
+}
 function edit(pizza) {
   draft.edit(pizza);
   router.push("/");
