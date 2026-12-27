@@ -14,9 +14,7 @@
       <RouterLink to="/cart" aria-label="Корзина">0 ₽</RouterLink>
     </div>
     <div class="header__user">
-      <RouterLink to="/login" class="header__login"
-        ><span>Войти</span></RouterLink
-      >
+      <RouterLink to="/login" class="header__login">Войти</RouterLink>
     </div>
   </header>
 </template>
@@ -83,7 +81,11 @@
   align-items: center;
 
   a {
-    display: block;
+    @include ds.r-s14-h16;
+
+    display: flex;
+    align-items: center;
+    color: ds.$white;
 
     padding-top: 14px;
     padding-right: 20px;
@@ -105,16 +107,6 @@
     &:focus {
       opacity: 0.5;
     }
-  }
-
-  span {
-    @include ds.r-s14-h16;
-
-    display: inline-block;
-
-    vertical-align: middle;
-
-    color: ds.$white;
   }
 }
 
