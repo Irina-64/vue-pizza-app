@@ -1,5 +1,8 @@
 <template>
-  <span :draggable="!disabled" @dragstart="startDrag">
+  <span
+    :draggable="!disabled"
+    @dragstart="startDrag"
+  >
     <slot />
   </span>
 </template>
