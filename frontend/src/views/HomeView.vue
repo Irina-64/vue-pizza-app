@@ -8,7 +8,10 @@
           <div class="sheet">
             <h2 class="title title--small sheet__title">Выберите тесто</h2>
 
-            <DoughSelector v-model="pizza.doughId" :items="doughItems" />
+            <DoughSelector
+              v-model="pizza.doughId"
+              :items="doughItems"
+            />
           </div>
         </div>
 
@@ -16,7 +19,10 @@
           <div class="sheet">
             <h2 class="title title--small sheet__title">Выберите размер</h2>
 
-            <DiameterSelector v-model="pizza.sizeId" :items="sizeItems" />
+            <DiameterSelector
+              v-model="pizza.sizeId"
+              :items="sizeItems"
+            />
           </div>
         </div>
 
@@ -27,7 +33,10 @@
             </h2>
 
             <div class="sheet__content ingredients">
-              <SauceSelector v-model="pizza.sauceId" :items="sauceItems" />
+              <SauceSelector
+                v-model="pizza.sauceId"
+                :items="sauceItems"
+              />
               <IngredientsSelector
                 :items="pizza.ingredients"
                 @add="addIngredient"
@@ -57,7 +66,11 @@
           />
           <div class="content__result">
             <p aria-live="polite">Итого: {{ price }} ₽</p>
-            <button type="button" class="button" :disabled="!canSubmit">
+            <button
+              type="button"
+              class="button"
+              :disabled="!canSubmit"
+            >
               Готовьте!
             </button>
           </div>

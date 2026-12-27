@@ -1,7 +1,12 @@
 <template>
   <main class="layout">
-    <nav class="layout__sidebar" aria-label="Личный кабинет">
-      <RouterLink to="/" class="logo layout__logo"
+    <nav
+      class="layout__sidebar"
+      aria-label="Личный кабинет"
+    >
+      <RouterLink
+        to="/"
+        class="logo layout__logo"
         ><img
           src="@/assets/img/logo.svg"
           alt="V!U!E! Pizza"
