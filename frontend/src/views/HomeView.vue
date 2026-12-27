@@ -1,6 +1,9 @@
 <template>
   <main class="content">
-    <form action="#" method="post">
+    <form
+      action="#"
+      method="post"
+    >
       <div class="content__wrapper">
         <h1 class="title title--big">Конструктор пиццы</h1>
 
@@ -18,7 +21,7 @@
                   checked
                 />
                 <b>Тонкое</b>
-                <span>&nbsp;Из твердых сортов пшеницы</span>
+                <span>Из твердых сортов пшеницы</span>
               </label>
 
               <label class="dough__input dough__input--large">
@@ -29,7 +32,7 @@
                   class="visually-hidden"
                 />
                 <b>Толстое</b>
-                <span>&nbsp;Из твердых сортов пшеницы</span>
+                <span>Из твердых сортов пшеницы</span>
               </label>
             </div>
           </div>
@@ -83,11 +86,20 @@
                 <p>Основной соус:</p>
 
                 <label class="radio ingredients__input">
-                  <input type="radio" name="sauce" value="tomato" checked />
+                  <input
+                    type="radio"
+                    name="sauce"
+                    value="tomato"
+                    checked
+                  />
                   <span>Томатный</span>
                 </label>
                 <label class="radio ingredients__input">
-                  <input type="radio" name="sauce" value="creamy" />
+                  <input
+                    type="radio"
+                    name="sauce"
+                    value="creamy"
+                  />
                   <span>Сливочный</span>
                 </label>
               </div>
@@ -499,7 +511,13 @@
 
           <div class="content__result">
             <p>Итого: 0 ₽</p>
-            <button type="button" class="button" disabled>Готовьте!</button>
+            <button
+              type="button"
+              class="button"
+              disabled
+            >
+              Готовьте!
+            </button>
           </div>
         </div>
       </div>
