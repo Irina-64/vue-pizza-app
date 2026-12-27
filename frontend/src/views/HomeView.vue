@@ -1,6 +1,9 @@
 <template>
   <main class="content">
-    <form action="#" method="post">
+    <form
+      action="#"
+      method="post"
+    >
       <div class="content__wrapper">
         <h1 class="title title--big">Конструктор пиццы</h1>
 
@@ -23,7 +26,7 @@
                   :checked="dough.value === 'light'"
                 />
                 <b>{{ dough.name }}</b>
-                <span>&nbsp;{{ dough.description }}</span>
+                <span>{{ dough.description }}</span>
               </label>
             </div>
           </div>
@@ -97,7 +100,7 @@
                       <button
                         type="button"
                         class="counter__button counter__button--minus"
-                        :aria-label="`Уменьшить количество порций: ${ingredient.name}`"
+                        :aria-label="decreaseLabel(ingredient)"
                         disabled
                       >
                         <span class="visually-hidden">Меньше</span>
@@ -106,13 +109,13 @@
                         type="text"
                         name="counter"
                         class="counter__input"
-                        :aria-label="`Количество порций: ${ingredient.name}`"
+                        :aria-label="quantityLabel(ingredient)"
                         value="0"
                       />
                       <button
                         type="button"
                         class="counter__button counter__button--plus"
-                        :aria-label="`Увеличить количество порций: ${ingredient.name}`"
+                        :aria-label="increaseLabel(ingredient)"
                       >
                         <span class="visually-hidden">Больше</span>
                       </button>
@@ -146,7 +149,13 @@
 
           <div class="content__result">
             <p>Итого: 0 ₽</p>
-            <button type="button" class="button" disabled>Готовьте!</button>
+            <button
+              type="button"
+              class="button"
+              disabled
+            >
+              Готовьте!
+            </button>
           </div>
         </div>
       </div>
@@ -175,4 +184,14 @@ const doughItems = normalizeOptions(doughJSON, doughValues);
 const sizeItems = normalizeOptions(sizesJSON, sizeValues);
 const sauceItems = normalizeOptions(saucesJSON, sauceValues);
 const ingredientItems = normalizeOptions(ingredientsJSON, ingredientValues);
+
+function quantityLabel(ingredient) {
+  return "Количество порций: " + ingredient.name;
+}
+function decreaseLabel(ingredient) {
+  return "Уменьшить количество порций: " + ingredient.name;
+}
+function increaseLabel(ingredient) {
+  return "Увеличить количество порций: " + ingredient.name;
+}
 </script>
