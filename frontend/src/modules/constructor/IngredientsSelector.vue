@@ -20,7 +20,7 @@
           <button
             type="button"
             class="counter__button counter__button--minus"
-            :aria-label="`Уменьшить количество порций: ${ingredient.name}`"
+            :aria-label="decreaseLabel(ingredient)"
             :disabled="ingredient.quantity === 0"
             @click="emit('remove', ingredient.id)"
           >
@@ -30,7 +30,7 @@
             type="text"
             name="counter"
             class="counter__input"
-            :aria-label="`Количество порций: ${ingredient.name}`"
+            :aria-label="quantityLabel(ingredient)"
             :value="ingredient.quantity"
             readonly
           />
@@ -38,7 +38,7 @@
             type="button"
             class="counter__button counter__button--plus"
             :disabled="ingredient.quantity >= MAX_PORTIONS"
-            :aria-label="`Увеличить количество порций: ${ingredient.name}`"
+            :aria-label="increaseLabel(ingredient)"
             @click="emit('add', ingredient.id)"
           >
             <span class="visually-hidden">Больше</span>
@@ -55,6 +55,16 @@ import { MAX_PORTIONS } from "./constants";
 
 defineProps({ items: { type: Array, required: true } });
 const emit = defineEmits(["add", "remove"]);
+
+function quantityLabel(ingredient) {
+  return "Количество порций: " + ingredient.name;
+}
+function decreaseLabel(ingredient) {
+  return "Уменьшить количество порций: " + ingredient.name;
+}
+function increaseLabel(ingredient) {
+  return "Увеличить количество порций: " + ingredient.name;
+}
 </script>
 
 <style lang="scss" scoped>
