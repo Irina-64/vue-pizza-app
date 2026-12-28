@@ -1,3 +1,4 @@
+import { orderService } from "@/services/resources";
 import { useProfileStore } from "./profile";
 import { defineStore } from "pinia";
 import { useDataStore } from "./data";
@@ -15,6 +16,8 @@ export const useCartStore = defineStore("cart", {
     pizzas: [],
     misc: [],
     nextId: 1,
+    sending: false,
+    error: "",
     phone: "",
     addressId: null,
     address: null,
@@ -65,6 +68,50 @@ export const useCartStore = defineStore("cart", {
         })),
         misc: this.misc.map((line) => ({ ...line })),
       };
+    },
+    async checkout(address) {
+      if (this.sending || !this.total || !this.phone.trim()) return false;
+      const profile = useProfileStore();
+      if (profile.busy) return false;
+      const user = profile.user;
+      this.error = "";
+      // По ТЗ оформление гостя завершается локально.
+      if (!user) return true;
+      const order = this.snapshot(address);
+      const payload = {
+        phone: order.phone,
+        pizzas: order.pizzas,
+        misc: order.misc,
+        address: order.address,
+      };
+      payload.userId = user.id;
+      this.sending = true;
+      try {
+        const saved = await orderService.create(payload);
+        if (user === profile.user) {
+          const addressId = saved.addressId ?? order.addressId;
+          if (addressId && order.address && !order.addressId) {
+            const entry = { ...order.address, id: addressId, userId: user.id };
+            entry.name =
+              entry.name || [entry.street, entry.building].join(", ");
+            profile.addresses.push(entry);
+            order.address = entry;
+          }
+          profile.recordOrder({
+            ...order,
+            id: saved.id,
+            userId: user.id,
+            addressId,
+          });
+        }
+        return true;
+      } catch {
+        this.error =
+          "Не удалось подтвердить заказ. Проверьте историю перед повторной отправкой.";
+        return false;
+      } finally {
+        this.sending = false;
+      }
     },
     repeat(order) {
       for (const line of order.pizzas) {

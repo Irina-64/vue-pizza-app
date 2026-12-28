@@ -4,6 +4,7 @@
       v-for="dough in items"
       :key="dough.id"
       class="dough__input"
+      :style="{ '--icon': dough.icon }"
       :class="`dough__input--${dough.value}`"
     >
       <input
@@ -57,6 +58,7 @@ const emit = defineEmits(["update:modelValue"]);
       background-repeat: no-repeat;
       background-position: center;
       background-size: cover;
+      background-image: var(--icon);
     }
   }
 
@@ -64,22 +66,6 @@ const emit = defineEmits(["update:modelValue"]);
     @include ds.l-s11-h13;
 
     display: block;
-  }
-
-  &--light {
-    b {
-      &::before {
-        background-image: url("@/assets/img/dough-light.svg");
-      }
-    }
-  }
-
-  &--large {
-    b {
-      &::before {
-        background-image: url("@/assets/img/dough-large.svg");
-      }
-    }
   }
 
   &:hover {

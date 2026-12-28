@@ -1,4 +1,5 @@
-import { createPinia } from "pinia";
+import { withCatalog } from "@/stores/__tests__/fixture";
+
 import { mount } from "@vue/test-utils";
 import { expect, it, vi } from "vitest";
 import HomeView from "../HomeView.vue";
@@ -6,7 +7,7 @@ import { routerKey } from "vue-router";
 
 function mountHome(push = vi.fn()) {
   return mount(HomeView, {
-    global: { plugins: [createPinia()], provide: { [routerKey]: { push } } },
+    global: { plugins: [withCatalog()], provide: { [routerKey]: { push } } },
   });
 }
 

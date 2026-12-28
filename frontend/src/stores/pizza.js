@@ -5,14 +5,20 @@ import { MAX_PORTIONS } from "@/modules/constructor/constants";
 import { pizzaRecipe, changeQuantity } from "./order";
 
 export const usePizzaStore = defineStore("pizza", {
-  state: () => ({
-    editingId: null,
-    name: "",
-    doughId: 1,
-    sizeId: 2,
-    sauceId: 1,
-    ingredients: [],
-  }),
+  state: () => {
+    const data = useDataStore();
+    return {
+      editingId: null,
+      name: "",
+      doughId:
+        data.doughs.find((d) => d.value === "light")?.id ?? data.doughs[0]?.id,
+      sizeId:
+        data.sizes.find((d) => d.value === "normal")?.id ?? data.sizes[0]?.id,
+      sauceId:
+        data.sauces.find((d) => d.value === "tomato")?.id ?? data.sauces[0]?.id,
+      ingredients: [],
+    };
+  },
   getters: {
     details: (state) => describePizza(state, useDataStore()),
     price() {

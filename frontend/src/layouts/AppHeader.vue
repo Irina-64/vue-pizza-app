@@ -27,22 +27,13 @@
           to="/profile"
           :aria-label="profile.user.name"
         >
-          <picture>
-            <source
-              type="image/webp"
-              srcset="
-                @/assets/img/users/user5.webp    1x,
-                @/assets/img/users/user5@2x.webp 2x
-              "
-            />
-            <img
-              src="@/assets/img/users/user5.jpg"
-              srcset="@/assets/img/users/user5@2x.jpg"
-              alt=""
-              width="32"
-              height="32"
-            />
-          </picture>
+          <img
+            v-if="profile.avatar"
+            :src="profile.avatar"
+            alt=""
+            width="32"
+            height="32"
+          />
           <span>{{ profile.user.name }}</span>
         </RouterLink>
         <button

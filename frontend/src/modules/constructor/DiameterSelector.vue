@@ -4,6 +4,7 @@
       v-for="size in items"
       :key="size.id"
       class="diameter__input"
+      :style="{ '--icon': size.icon }"
       :class="`diameter__input--${size.value}`"
     >
       <input
@@ -57,7 +58,7 @@ const emit = defineEmits(["update:modelValue"]);
 
       border-radius: 50%;
       background-color: ds.$green-100;
-      background-image: url("@/assets/img/diameter.svg");
+      background-image: var(--icon);
       background-repeat: no-repeat;
       background-position: center;
     }

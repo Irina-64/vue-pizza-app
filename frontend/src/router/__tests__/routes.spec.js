@@ -1,4 +1,5 @@
-import { createPinia, setActivePinia } from "pinia";
+import { withCatalog } from "@/stores/__tests__/fixture";
+import { setActivePinia } from "pinia";
 import { useProfileStore } from "@/stores/profile";
 import { mount } from "@vue/test-utils";
 import { createMemoryHistory, createRouter } from "vue-router";
@@ -7,7 +8,7 @@ import App from "@/App.vue";
 import { routes } from "../index";
 
 it("меняет макет при переходе между главной, корзиной, входом и кабинетом", async () => {
-  const pinia = setActivePinia(createPinia());
+  const pinia = setActivePinia(withCatalog());
   const profile = useProfileStore(pinia);
   const router = createRouter({ history: createMemoryHistory(), routes });
   await router.push("/");
@@ -34,7 +35,7 @@ it("меняет макет при переходе между главной, �
     ["/missing", "Конструктор пиццы"],
   ]) {
     if (path === "/user")
-      profile.startDemo({ id: "demo", name: "Тест" }, [], []);
+      profile.$patch({ user: { id: "demo", name: "Тест" }, loaded: true });
     await router.push(path);
 
     expect(app.get("h1").text()).toBe(title);

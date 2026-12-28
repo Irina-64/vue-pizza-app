@@ -1,6 +1,7 @@
 <template>
   <form
     class="layout-form"
+    :inert="cart.sending || undefined"
     @submit.prevent="confirmOrder"
   >
     <main class="content cart">
@@ -59,7 +60,7 @@
               >
                 <p class="additional-list__description">
                   <img
-                    :src="images[extra.image]"
+                    :src="extra.image"
                     width="39"
                     height="60"
                     alt=""
@@ -163,6 +164,12 @@
         </template>
       </div>
     </main>
+    <p
+      v-if="cart.error"
+      role="alert"
+    >
+      {{ cart.error }}
+    </p>
     <section class="footer">
       <div class="footer__more">
         <RouterLink
@@ -185,6 +192,7 @@
       >
         <button
           type="submit"
+          :disabled="cart.sending || profile.busy"
           class="button"
         >
           Оформить заказ
@@ -212,7 +220,7 @@
     >
       Спасибо за заказ
     </h2>
-    <p>Это учебный заказ. Данные не отправляются на сервер.</p>
+    <p>Спасибо, что выбрали нашу пиццерию!</p>
     <button
       type="button"
       class="button"
@@ -225,16 +233,17 @@
 <script setup>
 import { computed, ref } from "vue";
 import { storeToRefs } from "pinia";
-import { useRouter } from "vue-router";
+import { onBeforeRouteLeave, useRouter } from "vue-router";
 import AppCounter from "@/common/components/AppCounter.vue";
 import PizzaProduct from "@/common/components/PizzaProduct.vue";
-import images from "@/common/data/miscImages";
+
 import { useCartStore } from "@/stores/cart";
 import { usePizzaStore } from "@/stores/pizza";
 import { useProfileStore } from "@/stores/profile";
 
 const router = useRouter();
 const cart = useCartStore();
+onBeforeRouteLeave(() => !cart.sending);
 const draft = usePizzaStore();
 const profile = useProfileStore();
 const { total, summary } = storeToRefs(cart);
@@ -260,15 +269,15 @@ function edit(pizza) {
   draft.edit(pizza);
   router.push("/");
 }
-function confirmOrder() {
+async function confirmOrder() {
   if (!cart.total || !cart.phone) return;
   if (address.value && (!address.value.street || !address.value.building))
     return;
-  confirmation.value.showModal();
+  if (await cart.checkout(address.value)) confirmation.value?.showModal();
 }
 function complete() {
   confirmation.value.close();
-  if (profile.isLoggedIn) profile.recordOrder(cart.snapshot(address.value));
+
   cart.$reset();
   draft.$reset();
   router.push(profile.isLoggedIn ? "/orders" : "/");

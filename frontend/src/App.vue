@@ -1,5 +1,48 @@
 <template>
-  <component :is="layout">
+  <main
+    v-if="!data.ready"
+    class="catalog-status"
+  >
+    <template v-if="data.error"
+      ><p role="alert">{{ data.error }}</p>
+      <button
+        class="button"
+        type="button"
+        @click="data.load()"
+      >
+        Повторить загрузку
+      </button></template
+    >
+    <p
+      v-else
+      role="status"
+    >
+      Загружаем меню…
+    </p>
+  </main>
+  <component
+    :is="layout"
+    v-else
+  >
+    <p
+      v-if="profile.loading"
+      role="status"
+    >
+      Загружаем данные профиля…
+    </p>
+    <div
+      v-if="profile.error"
+      role="alert"
+    >
+      {{ profile.error }}
+      <button
+        v-if="!profile.loaded"
+        type="button"
+        @click="profile.load()"
+      >
+        Повторить загрузку
+      </button>
+    </div>
     <RouterView />
   </component>
 </template>
@@ -8,13 +51,25 @@ import { computed, watch } from "vue";
 import { useRoute } from "vue-router";
 import AppLayout from "@/layouts/AppLayout.vue";
 import EmptyLayout from "@/layouts/EmptyLayout.vue";
+import { useDataStore } from "@/stores/data";
+import { useProfileStore } from "@/stores/profile";
+const data = useDataStore();
+const profile = useProfileStore();
+data.load();
+watch(
+  () => data.ready && profile.user,
+  (user) => {
+    if (user) profile.load();
+  },
+  { immediate: true },
+);
 const route = useRoute();
 const layout = computed(() =>
   route.meta.layout === "empty" ? EmptyLayout : AppLayout,
 );
 
 watch(
-  () => route.path,
+  [() => route.path, () => data.ready],
   () => {
     const heading = document.querySelector("#app h1");
     if (!heading) return;
@@ -27,6 +82,10 @@ watch(
 <style lang="scss">
 @use "@/assets/scss/app";
 
+.catalog-status {
+  margin: 3rem auto;
+  text-align: center;
+}
 @media (max-width: 960px) {
   body {
     min-width: 0;

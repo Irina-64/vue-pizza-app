@@ -1,6 +1,7 @@
 <template>
   <AppDrop
     class="pizza"
+    :style="baseStyle"
     :class="'pizza--foundation--' + foundation"
     @drop="emit('add', $event)"
   >
@@ -9,6 +10,7 @@
         v-for="ingredient in fillings"
         :key="ingredient.id"
         class="pizza__filling"
+        :style="fillingStyle(ingredient)"
         :class="[
           'pizza__filling--' + ingredient.value,
           {
@@ -35,11 +37,18 @@ const foundation = computed(() => {
   const thickness = props.dough === "light" ? "small" : "big";
   return thickness + "-" + props.sauce;
 });
+const baseStyle = computed(() => ({
+  backgroundImage:
+    "url(/api/public/img/foundation/" + foundation.value + ".svg)",
+}));
+function fillingStyle(item) {
+  return {
+    backgroundImage: "url(/api/public/img/filling-big/" + item.value + ".svg)",
+  };
+}
 </script>
 
 <style lang="scss" scoped>
-@use "./fillings";
-
 .pizza {
   position: relative;
 
@@ -51,22 +60,6 @@ const foundation = computed(() => {
   background-repeat: no-repeat;
   background-position: center;
   background-size: 100%;
-
-  &--foundation--big-creamy {
-    background-image: url("@/assets/img/foundation/big-creamy.svg");
-  }
-
-  &--foundation--big-tomato {
-    background-image: url("@/assets/img/foundation/big-tomato.svg");
-  }
-
-  &--foundation--small-creamy {
-    background-image: url("@/assets/img/foundation/small-creamy.svg");
-  }
-
-  &--foundation--small-tomato {
-    background-image: url("@/assets/img/foundation/small-tomato.svg");
-  }
 }
 
 .pizza__wrapper {
@@ -124,12 +117,6 @@ const foundation = computed(() => {
 
       transform: rotate(-45deg);
     }
-  }
-}
-
-@each $name in fillings.$fillings {
-  .pizza__filling--#{$name} {
-    background-image: url("@/assets/img/filling-big/#{$name}.svg");
   }
 }
 

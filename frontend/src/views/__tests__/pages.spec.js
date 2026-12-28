@@ -1,6 +1,9 @@
+import { addressService, orderService } from "@/services/resources";
+import { flushPromises } from "@vue/test-utils";
+import { withCatalog } from "@/stores/__tests__/fixture";
 import { authService } from "@/services/auth";
 import { afterEach, vi } from "vitest";
-import { createPinia, setActivePinia } from "pinia";
+import { setActivePinia } from "pinia";
 import { useCartStore } from "@/stores/cart";
 import { useProfileStore } from "@/stores/profile";
 import { mount } from "@vue/test-utils";
@@ -14,7 +17,15 @@ afterEach(() => {
   localStorage.clear();
 });
 async function openPage(path) {
-  const pinia = setActivePinia(createPinia());
+  vi.spyOn(addressService, "query").mockResolvedValue([]);
+  vi.spyOn(orderService, "query").mockResolvedValue([]);
+  vi.spyOn(addressService, "create").mockImplementation(async (data) => ({
+    ...data,
+    id: 1,
+  }));
+  vi.spyOn(orderService, "create").mockResolvedValue({ id: 82 });
+  vi.spyOn(orderService, "delete").mockResolvedValue();
+  const pinia = setActivePinia(withCatalog());
   const router = createRouter({ history: createMemoryHistory(), routes });
   await router.push(path);
   const app = mount(App, { global: { plugins: [pinia, router] } });
@@ -98,6 +109,8 @@ it("закрывает гостевой заказ без записи в ист
   const dialog = mockDialog(app);
   await app.get('[name="tel"]').setValue("123");
   await app.get(".layout-form").trigger("submit");
+  await flushPromises();
+  expect(orderService.create).not.toHaveBeenCalled();
   expect(dialog.hasAttribute("open")).toBe(true);
   await navigate(() => app.get(".popup__close").trigger("click"));
   expect(router.currentRoute.value.path).toBe("/");
@@ -146,6 +159,7 @@ it("открывает кабинет после входа, оформляет 
     await app.get('[name="addr-' + name + '"]').setValue(value);
   }
   await app.get(".address-form--opened").trigger("submit");
+  await flushPromises();
   await router.push("/");
   await cook(app, navigate);
   await app.get("select").setValue("1");
@@ -153,10 +167,17 @@ it("открывает кабинет после входа, оформляет 
   expect(app.get('[name="street"]').element.readOnly).toBe(true);
   mockDialog(app);
   await app.get(".layout-form").trigger("submit");
+  await flushPromises();
   await navigate(() => app.get(".popup .button").trigger("click"));
   expect(app.get(".layout__link--active").text()).toBe("История заказов");
   expect(app.findAll(".order")).toHaveLength(1);
 
+  expect(orderService.create).toHaveBeenCalledWith(
+    expect.objectContaining({
+      address: expect.objectContaining({ id: 1 }),
+      userId: "test",
+    }),
+  );
   expect(app.get(".order__sum").text()).toContain("832 ₽");
   expect(app.get(".order").find(".order__additional").exists()).toBe(false);
 
@@ -170,6 +191,7 @@ it("открывает кабинет после входа, оформляет 
   expect(app.findAll(".additional-list__item")).toHaveLength(3);
   await router.push("/user/orders");
   await app.get(".order__button button").trigger("click");
+  await flushPromises();
   expect(app.findAll(".order")).toHaveLength(0);
   await navigate(() => app.get(".header__logout").trigger("click"));
   expect(profile.user).toBeNull();
