@@ -1,4 +1,4 @@
-import { useProfileStore } from "@/stores/profile";
+import { useAuthStore } from "@/stores/auth";
 import { createRouter, createWebHistory } from "vue-router";
 import HomeView from "@/views/HomeView.vue";
 
@@ -13,7 +13,7 @@ export const routes = [
     path: "/login",
     name: "login",
     component: () => import("@/views/LoginView.vue"),
-    beforeEnter: () => (useProfileStore().isLoggedIn ? "/" : true),
+    beforeEnter: () => (useAuthStore().isLoggedIn ? "/" : true),
     meta: { title: "Вход" },
   },
   {
@@ -24,7 +24,7 @@ export const routes = [
   },
   {
     path: "/user",
-    beforeEnter: () => (useProfileStore().isLoggedIn ? true : "/login"),
+    beforeEnter: () => (useAuthStore().isLoggedIn ? true : "/login"),
     component: () => import("@/views/UserView.vue"),
     redirect: { name: "profile" },
     children: [
@@ -49,6 +49,9 @@ export const routes = [
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
+});
+router.beforeEach(async () => {
+  await useAuthStore().restore();
 });
 router.afterEach((to, from, failure) => {
   if (!failure) document.title = to.meta.title + " | V!U!E! Pizza";

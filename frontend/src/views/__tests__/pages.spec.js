@@ -1,3 +1,5 @@
+import { authService } from "@/services/auth";
+import { afterEach, vi } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 import { useCartStore } from "@/stores/cart";
 import { useProfileStore } from "@/stores/profile";
@@ -7,6 +9,10 @@ import { createRouter, createMemoryHistory } from "vue-router";
 import { routes } from "@/router";
 import App from "@/App.vue";
 
+afterEach(() => {
+  vi.restoreAllMocks();
+  localStorage.clear();
+});
 async function openPage(path) {
   const pinia = setActivePinia(createPinia());
   const router = createRouter({ history: createMemoryHistory(), routes });
@@ -100,11 +106,24 @@ it("закрывает гостевой заказ без записи в ист
   app.unmount();
 });
 
-it("открывает кабинет после демовхода, оформляет и повторяет заказ", async () => {
+it("открывает кабинет после входа, оформляет и повторяет заказ", async () => {
+  vi.spyOn(authService, "login").mockResolvedValue("test");
+  vi.spyOn(authService, "current").mockResolvedValue({
+    id: "test",
+    name: "Василий Ложкин",
+    phone: "+7 999-999-99-99",
+    avatar: "/public/img/user.jpg",
+  });
+  vi.spyOn(authService, "logout").mockResolvedValue();
   const { app, router, navigate, cart, profile } = await openPage("/orders");
   expect(router.currentRoute.value.path).toBe("/login");
   expect(app.get('[name="email"]').attributes("type")).toBe("email");
   expect(app.get('[name="pass"]').attributes("type")).toBe("password");
+  await app.get('[name="email"]').setValue("wrong");
+  await app.get("form").trigger("submit");
+  expect(app.get("#email-error").text()).toContain("почты");
+  expect(app.get("#password-error").text()).toContain("пароль");
+  expect(authService.login).not.toHaveBeenCalled();
   await app.get('[name="email"]').setValue("demo@example.test");
   await app.get('[name="pass"]').setValue("demo");
   await navigate(() => app.get("form").trigger("submit"));
@@ -129,14 +148,14 @@ it("открывает кабинет после демовхода, оформ�
   await app.get(".address-form--opened").trigger("submit");
   await router.push("/");
   await cook(app, navigate);
-  await app.get("select").setValue("2");
+  await app.get("select").setValue("1");
   expect(app.get('[name="street"]').element.value).toBe("Садовая");
   expect(app.get('[name="street"]').element.readOnly).toBe(true);
   mockDialog(app);
   await app.get(".layout-form").trigger("submit");
   await navigate(() => app.get(".popup .button").trigger("click"));
   expect(app.get(".layout__link--active").text()).toBe("История заказов");
-  expect(app.findAll(".order")).toHaveLength(3);
+  expect(app.findAll(".order")).toHaveLength(1);
 
   expect(app.get(".order__sum").text()).toContain("832 ₽");
   expect(app.get(".order").find(".order__additional").exists()).toBe(false);
@@ -151,7 +170,7 @@ it("открывает кабинет после демовхода, оформ�
   expect(app.findAll(".additional-list__item")).toHaveLength(3);
   await router.push("/user/orders");
   await app.get(".order__button button").trigger("click");
-  expect(app.findAll(".order")).toHaveLength(2);
+  expect(app.findAll(".order")).toHaveLength(0);
   await navigate(() => app.get(".header__logout").trigger("click"));
   expect(profile.user).toBeNull();
   expect(cart.address).toBeNull();
