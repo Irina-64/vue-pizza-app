@@ -12,7 +12,7 @@
       <ul>
         <li>{{ pizza.size.name }}, на {{ doughName }} тесте</li>
         <li>Соус: {{ sauceName }}</li>
-        <li v-if="pizza.fillings.length">Начинка: {{ filling }}</li>
+        <li v-if="filling">Начинка: {{ filling }}</li>
       </ul>
     </div>
   </div>
@@ -25,13 +25,15 @@ const doughName = computed(() =>
   props.pizza.dough.value === "light" ? "тонком" : "толстом",
 );
 const sauceName = computed(() => props.pizza.sauce.name.toLowerCase());
-const filling = computed(() =>
-  props.pizza.fillings
+const filling = computed(() => {
+  const { fillings } = props.pizza;
+  if (!fillings?.length) return "";
+  return fillings
     .map(
       (item) =>
         item.name.toLowerCase() +
         (item.quantity > 1 ? " × " + item.quantity : ""),
     )
-    .join(", "),
-);
+    .join(", ");
+});
 </script>

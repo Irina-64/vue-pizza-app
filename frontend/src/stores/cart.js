@@ -25,7 +25,7 @@ export const useCartStore = defineStore("cart", {
   getters: {
     summary: (state) => describeOrder(state, useDataStore()),
     total() {
-      return this.summary.total;
+      return this.summary?.total || 0;
     },
   },
   actions: {
