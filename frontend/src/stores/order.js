@@ -11,12 +11,12 @@ export function pizzaRecipe({ name, doughId, sizeId, sauceId, ingredients }) {
 export function changeQuantity(items, key, id, quantity) {
   if (!Number.isSafeInteger(quantity) || quantity < 0) return;
   const index = items.findIndex((item) => item[key] === id);
-  if (quantity === 0) {
-    if (index >= 0) items.splice(index, 1);
-  } else if (index === -1) {
-    items.push({ [key]: id, quantity });
-  } else {
+  if (quantity === 0 && index >= 0) {
+    items.splice(index, 1);
+  } else if (index >= 0) {
     items[index].quantity = quantity;
+  } else if (quantity > 0) {
+    items.push({ [key]: id, quantity });
   }
 }
 
