@@ -1,5 +1,6 @@
+import { withCatalog } from "@/stores/__tests__/fixture";
 import { captureOrder } from "../pricing";
-import { createPinia } from "pinia";
+
 import { expect, it } from "vitest";
 import { useDataStore } from "../data";
 import { usePizzaStore } from "../pizza";
@@ -7,7 +8,7 @@ import { useCartStore } from "../cart";
 import { useProfileStore } from "../profile";
 
 it("пересчитывает всю основу с начинками при смене размера", () => {
-  const pinia = createPinia();
+  const pinia = withCatalog();
   const pizza = usePizzaStore(pinia);
   expect(pizza.price).toBe(700);
   pizza.name = "  ";
@@ -24,7 +25,7 @@ it("пересчитывает всю основу с начинками при 
   expect(pizza.price).toBe(418);
 });
 it("одинаково считает пиццы и товары в корзине и истории", () => {
-  const pinia = createPinia();
+  const pinia = withCatalog();
   const cart = useCartStore(pinia);
   const profile = useProfileStore(pinia);
   expect(cart.total).toBe(0);

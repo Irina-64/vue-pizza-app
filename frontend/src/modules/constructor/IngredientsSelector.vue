@@ -10,6 +10,7 @@
       >
         <AppDrag
           class="filling"
+          :style="{ '--icon': ingredient.icon }"
           :class="'filling--' + ingredient.value"
           :payload="ingredient.id"
           :disabled="ingredient.quantity >= MAX_PORTIONS"
@@ -48,7 +49,6 @@ function changePortions(ingredient, quantity) {
 <style lang="scss" scoped>
 @use "@/assets/scss/ds-system/ds";
 @use "@/assets/scss/mixins/mixins";
-@use "./fillings";
 
 .ingredients__filling {
   width: 100%;
@@ -106,12 +106,7 @@ function changePortions(ingredient, quantity) {
     background-repeat: no-repeat;
     background-position: center;
     background-size: 80% 80%;
-  }
-}
-
-@each $name in fillings.$fillings {
-  .filling--#{$name}::before {
-    background-image: url("@/assets/img/filling/#{$name}.svg");
+    background-image: var(--icon);
   }
 }
 

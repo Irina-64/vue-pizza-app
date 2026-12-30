@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import process from "node:process";
 import { fileURLToPath, URL } from "url";
 
 import { defineConfig } from "vite";
@@ -19,7 +21,12 @@ export default defineConfig({
     port: 8080,
     proxy: {
       "/api": {
-        target: "http://backend:3000/",
+        target:
+          process.env.PIZZA_API_URL ||
+          (existsSync("/.dockerenv")
+            ? "http://backend:3000"
+            : "https://pizza.vue.htmlacademy.pro"),
+        changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ""),
       },
     },

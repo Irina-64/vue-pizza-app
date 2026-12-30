@@ -1,6 +1,8 @@
 <template>
   <div>
-    <p v-if="!profile.history.length">История заказов пуста</p>
+    <p v-if="profile.loaded && !profile.history.length">
+      История заказов пуста
+    </p>
     <section
       v-for="order in profile.history"
       :key="order.id"
@@ -16,6 +18,7 @@
         <div class="order__button">
           <button
             type="button"
+            :disabled="profile.busy"
             class="button button--border"
             @click="profile.removeOrder(order.id)"
           >
@@ -25,6 +28,7 @@
         <div class="order__button">
           <button
             type="button"
+            :disabled="profile.busy"
             class="button"
             @click="repeat(order)"
           >
@@ -51,7 +55,7 @@
           :key="extra.id"
         >
           <img
-            :src="images[extra.image]"
+            :src="extra.image"
             width="20"
             height="30"
             alt=""
@@ -84,7 +88,7 @@
 <script setup>
 import { useRouter } from "vue-router";
 import PizzaProduct from "@/common/components/PizzaProduct.vue";
-import images from "@/common/data/miscImages";
+
 import { useProfileStore } from "@/stores/profile";
 import { useCartStore } from "@/stores/cart";
 const router = useRouter();

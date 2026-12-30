@@ -1,7 +1,7 @@
 <template>
   <div class="product">
     <img
-      src="@/assets/img/product.svg"
+      :src="productImage"
       class="product__img"
       width="56"
       height="56"
@@ -18,6 +18,7 @@
   </div>
 </template>
 <script setup>
+const productImage = "/api/public/img/product.svg";
 import { computed } from "vue";
 const props = defineProps({ pizza: { type: Object, required: true } });
 const doughName = computed(() =>

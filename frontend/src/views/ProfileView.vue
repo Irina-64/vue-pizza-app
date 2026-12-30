@@ -4,22 +4,13 @@
       v-if="user"
       class="user"
     >
-      <picture>
-        <source
-          type="image/webp"
-          srcset="
-            @/assets/img/users/user5@2x.webp 1x,
-            @/assets/img/users/user5@4x.webp 2x
-          "
-        />
-        <img
-          src="@/assets/img/users/user5@2x.jpg"
-          srcset="@/assets/img/users/user5@4x.jpg"
-          alt=""
-          width="72"
-          height="72"
-        />
-      </picture>
+      <img
+        v-if="profile.avatar"
+        :src="profile.avatar"
+        alt=""
+        width="72"
+        height="72"
+      />
       <div class="user__name">
         <span>{{ user.name }}</span>
       </div>
@@ -41,6 +32,7 @@
           <b>Адрес №{{ index + 1 }}. {{ address.name }}</b>
           <div class="address-form__edit">
             <button
+              :disabled="profile.busy"
               type="button"
               class="icon"
               @click="profile.editAddress(address)"
@@ -133,6 +125,7 @@
         <div class="address-form__buttons">
           <button
             v-if="draft.id"
+            :disabled="profile.busy"
             type="button"
             class="button button--transparent"
             @click="removeAddress(draft.id)"
@@ -140,12 +133,14 @@
             Удалить
           </button>
           <button
+            :disabled="profile.busy"
             type="button"
             class="button button--transparent"
             @click="profile.draft = null"
           >
             Отмена</button
           ><button
+            :disabled="profile.busy"
             type="submit"
             class="button"
           >
@@ -160,6 +155,7 @@
       class="layout__button"
     >
       <button
+        :disabled="profile.busy"
         type="button"
         class="button button--border"
         @click="profile.editAddress()"
@@ -187,9 +183,9 @@ const phoneHref = computed(() => {
   return phone ? "tel:" + phone : null;
 });
 
-function removeAddress(id) {
-  if (cart.addressId === id) cart.selectDelivery("pickup");
-  profile.removeAddress(id);
+async function removeAddress(id) {
+  if ((await profile.removeAddress(id)) && cart.addressId === id)
+    cart.selectDelivery("pickup");
 }
 </script>
 <style lang="scss" scoped>

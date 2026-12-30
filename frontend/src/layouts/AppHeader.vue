@@ -27,30 +27,23 @@
           to="/profile"
           :aria-label="profile.user.name"
         >
-          <picture>
-            <source
-              type="image/webp"
-              srcset="
-                @/assets/img/users/user5.webp    1x,
-                @/assets/img/users/user5@2x.webp 2x
-              "
-            />
-            <img
-              src="@/assets/img/users/user5.jpg"
-              srcset="@/assets/img/users/user5@2x.jpg"
-              alt=""
-              width="32"
-              height="32"
-            />
-          </picture>
+          <img
+            v-if="profile.avatar"
+            :src="profile.avatar"
+            alt=""
+            width="32"
+            height="32"
+          />
           <span>{{ profile.user.name }}</span>
         </RouterLink>
-        <RouterLink
-          to="/"
+        <button
+          type="button"
           class="header__logout"
+          :disabled="auth.pending"
           @click="logout"
-          >Выйти</RouterLink
         >
+          Выйти
+        </button>
       </template>
       <RouterLink
         v-else
@@ -66,15 +59,18 @@
 import { computed } from "vue";
 import { useCartStore } from "@/stores/cart";
 import { useProfileStore } from "@/stores/profile";
+import { useRouter } from "vue-router";
+import { useAuthStore } from "@/stores/auth";
+const router = useRouter();
+const auth = useAuthStore();
 const cart = useCartStore();
 const profile = useProfileStore();
 
 const cartLabel = computed(() => `Корзина, ${cart.total} ₽`);
 
-function logout() {
-  profile.$reset();
-  cart.phone = "";
-  cart.selectDelivery("pickup");
+async function logout() {
+  await auth.logout();
+  await router.replace("/");
 }
 </script>
 <style lang="scss" scoped>
@@ -138,7 +134,8 @@ function logout() {
   display: flex;
   align-items: center;
 
-  a {
+  a,
+  button {
     @include ds.r-s14-h16;
 
     display: flex;
@@ -176,6 +173,8 @@ function logout() {
   margin-right: 8px;
 }
 .header__logout {
+  border: 0;
+  cursor: pointer;
   &::before {
     display: inline-block;
 
@@ -231,7 +230,8 @@ function logout() {
     }
   }
 
-  .header__user a {
+  .header__user a,
+  .header__user button {
     padding-right: 4px;
     padding-left: 8px;
   }

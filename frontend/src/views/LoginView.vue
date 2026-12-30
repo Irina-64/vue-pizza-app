@@ -9,8 +9,16 @@
     <div class="sign-form__title">
       <h1 class="title title--small">Авторизуйтесь на сайте</h1>
     </div>
-    <form @submit.prevent="login">
-      <p>Учебный вход без сервера. Используйте вымышленные данные.</p>
+    <form
+      novalidate
+      @submit.prevent="login"
+    >
+      <p
+        v-if="auth.error"
+        role="alert"
+      >
+        {{ auth.error }}
+      </p>
       <div class="sign-form__input">
         <label class="input">
           <span>E-mail</span>
@@ -18,10 +26,16 @@
             type="email"
             name="email"
             required
-            autocomplete="off"
+            autocomplete="username"
+            :aria-invalid="!!emailError"
+            aria-describedby="email-error"
             placeholder="example@mail.ru"
-          />
-        </label>
+          /> </label
+        ><small
+          id="email-error"
+          role="alert"
+          >{{ emailError }}</small
+        >
       </div>
 
       <div class="sign-form__input">
@@ -31,16 +45,23 @@
             type="password"
             name="pass"
             required
-            autocomplete="off"
+            autocomplete="current-password"
+            :aria-invalid="!!passwordError"
+            aria-describedby="password-error"
             placeholder="***********"
-          />
-        </label>
+          /> </label
+        ><small
+          id="password-error"
+          role="alert"
+          >{{ passwordError }}</small
+        >
       </div>
       <button
         type="submit"
+        :disabled="auth.pending"
         class="button"
       >
-        Войти в демопрофиль
+        Войти
       </button>
     </form>
   </main>
@@ -48,21 +69,22 @@
 
 <script setup>
 import { useRouter } from "vue-router";
-import { useCartStore } from "@/stores/cart";
-import { useProfileStore } from "@/stores/profile";
-import { demoProfile } from "@/mocks/cart";
-
+import { ref } from "vue";
+import { useAuthStore } from "@/stores/auth";
 const router = useRouter();
-const profile = useProfileStore();
-const cart = useCartStore();
-function login(event) {
-  const form = event.currentTarget;
-  if (!form.checkValidity()) return;
-  const { user, addresses, orders } = demoProfile(form.elements.email.value);
-  profile.startDemo(user, addresses, orders);
-  if (!cart.phone) cart.phone = user.phone;
-  form.reset();
-  router.push("/");
+const auth = useAuthStore();
+const emailError = ref("");
+const passwordError = ref("");
+async function login(event) {
+  const { email, pass } = event.currentTarget.elements;
+  emailError.value = email.validity.valid
+    ? ""
+    : "Введите корректный адрес электронной почты.";
+  passwordError.value = pass.value ? "" : "Введите пароль.";
+  auth.error = "";
+  if (emailError.value || passwordError.value) return;
+  if (await auth.login({ email: email.value.trim(), password: pass.value }))
+    await router.replace("/");
 }
 </script>
 <style lang="scss" scoped>
