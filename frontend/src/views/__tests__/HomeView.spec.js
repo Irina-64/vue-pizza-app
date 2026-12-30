@@ -1,9 +1,17 @@
+import { createPinia } from "pinia";
 import { mount } from "@vue/test-utils";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import HomeView from "../HomeView.vue";
+import { routerKey } from "vue-router";
+
+function mountHome(push = vi.fn()) {
+  return mount(HomeView, {
+    global: { plugins: [createPinia()], provide: { [routerKey]: { push } } },
+  });
+}
 
 it("пересчитывает стоимость всей пиццы и сохраняет основу при смене размера", async () => {
-  const view = mount(HomeView);
+  const view = mountHome();
   const total = () => view.get(".content__result p").text();
   expect(total()).toBe("Итого: 700 ₽");
   expect(view.find(".pizza__filling").exists()).toBe(false);
@@ -27,7 +35,7 @@ it("пересчитывает стоимость всей пиццы и сох�
 });
 
 it("объединяет перенос и кнопку, соблюдает лимит и убирает слой при нуле", async () => {
-  const view = mount(HomeView);
+  const view = mountHome();
   const item = view.get(".ingredients__item");
   const data = new Map();
   const dataTransfer = {
@@ -64,7 +72,7 @@ it("объединяет перенос и кнопку, соблюдает ли
 });
 
 it("разрешает готовить только после ввода названия", async () => {
-  const view = mount(HomeView);
+  const view = mountHome();
   const field = view.get('[name="pizza_name"]');
   const button = view.get(".content__result button").element;
   expect(button.disabled).toBe(true);
@@ -72,4 +80,15 @@ it("разрешает готовить только после ввода на�
   expect(button.disabled).toBe(false);
   await field.setValue("  ");
   expect(button.disabled).toBe(true);
+});
+it("открывает корзину только после успешного сохранения", async () => {
+  const push = vi.fn();
+  const view = mountHome(push);
+  await view.get("form").trigger("submit");
+  expect(push).not.toHaveBeenCalled();
+  await view.get('[name="pizza_name"]').setValue("Грибная");
+  await view.get("form").trigger("submit");
+  expect(push).toHaveBeenCalledOnce();
+  expect(push).toHaveBeenCalledWith("/cart");
+  view.unmount();
 });

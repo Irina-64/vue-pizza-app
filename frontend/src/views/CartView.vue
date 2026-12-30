@@ -1,7 +1,7 @@
 <template>
   <form
     class="layout-form"
-    @submit.prevent
+    @submit.prevent="confirmOrder"
   >
     <main class="content cart">
       <div class="container">
@@ -25,29 +25,16 @@
               :key="pizza.id"
               class="cart-list__item"
             >
-              <div class="product cart-list__product">
-                <img
-                  src="@/assets/img/product.svg"
-                  class="product__img"
-                  width="56"
-                  height="56"
-                  :alt="pizza.name"
-                />
-                <div class="product__text">
-                  <h2>{{ pizza.name }}</h2>
-                  <ul>
-                    <li>30 см, на тонком тесте</li>
-                    <li>Соус: томатный</li>
-                    <li>Начинка: {{ pizza.filling }}</li>
-                  </ul>
-                </div>
-              </div>
+              <PizzaProduct
+                class="cart-list__product"
+                :pizza="pizza"
+              />
               <AppCounter
                 class="cart-list__counter"
                 :label="pizza.name"
                 :model-value="pizza.quantity"
                 orange
-                @update:model-value="updatePizza(pizza, $event)"
+                @update:model-value="cart.setPizzaQuantity(pizza.id, $event)"
               />
               <div class="cart-list__price">
                 <b>{{ pizza.price * pizza.quantity }} ₽</b>
@@ -56,6 +43,7 @@
                 <button
                   type="button"
                   class="cart-list__edit"
+                  @click="edit(pizza)"
                 >
                   Изменить
                 </button>
@@ -74,19 +62,20 @@
                     :src="images[extra.image]"
                     width="39"
                     height="60"
-                    :alt="extra.name"
+                    alt=""
                   />
                   <span>{{ extra.name }}</span>
                 </p>
                 <div class="additional-list__wrapper">
                   <AppCounter
-                    v-model="extra.quantity"
+                    :model-value="extra.quantity"
                     class="additional-list__counter"
                     :label="extra.name"
                     orange
+                    @update:model-value="cart.setMiscQuantity(extra.id, $event)"
                   />
                   <div class="additional-list__price">
-                    <b>× {{ extra.price }} ₽</b>
+                    <b>{{ extraPrice(extra) }}</b>
                   </div>
                 </div>
               </li>
@@ -102,15 +91,22 @@
                   name="delivery"
                   class="select"
                 >
-                  <option value="1">Заберу сам</option>
-                  <option value="2">Новый адрес</option>
-                  <option value="3">Дом</option>
+                  <option value="pickup">Заберу сам</option>
+                  <option value="new">Новый адрес</option>
+                  <option
+                    v-for="item in profile.addresses"
+                    :key="item.id"
+                    :value="item.id"
+                  >
+                    {{ item.name }}
+                  </option>
                 </select>
               </label>
 
               <label class="input input--big-label">
                 <span>Контактный телефон:</span>
                 <input
+                  v-model.trim="cart.phone"
                   type="tel"
                   name="tel"
                   required
@@ -119,7 +115,7 @@
               </label>
 
               <div
-                v-if="delivery !== '1'"
+                v-if="address"
                 class="cart-form__address"
               >
                 <span class="cart-form__label">{{ deliveryName }}:</span>
@@ -128,10 +124,10 @@
                   <label class="input">
                     <span>Улица*</span>
                     <input
+                      v-model.trim="address.street"
                       type="text"
                       name="street"
-                      :value="displayAddress.street"
-                      :readonly="isSavedAddress"
+                      :readonly="Boolean(cart.addressId)"
                       required
                     />
                   </label>
@@ -141,10 +137,10 @@
                   <label class="input">
                     <span>Дом*</span>
                     <input
+                      v-model.trim="address.building"
                       type="text"
                       name="house"
-                      :value="displayAddress.house"
-                      :readonly="isSavedAddress"
+                      :readonly="Boolean(cart.addressId)"
                       required
                     />
                   </label>
@@ -154,10 +150,10 @@
                   <label class="input">
                     <span>Квартира</span>
                     <input
+                      v-model.trim="address.flat"
                       type="text"
                       name="apartment"
-                      :value="displayAddress.apartment"
-                      :readonly="isSavedAddress"
+                      :readonly="Boolean(cart.addressId)"
                     />
                   </label>
                 </div>
@@ -172,6 +168,7 @@
         <RouterLink
           to="/"
           class="button button--border button--arrow"
+          @click="draft.$reset()"
           >Хочу еще одну</RouterLink
         >
       </div>
@@ -195,26 +192,88 @@
       </div>
     </section>
   </form>
+  <dialog
+    ref="confirmation"
+    class="popup"
+    aria-labelledby="thanks"
+    @cancel.prevent="complete"
+  >
+    <button
+      type="button"
+      class="popup__close"
+      aria-label="Закрыть"
+      @click="complete"
+    >
+      ×
+    </button>
+    <h2
+      id="thanks"
+      class="title"
+    >
+      Спасибо за заказ
+    </h2>
+    <p>Это учебный заказ. Данные не отправляются на сервер.</p>
+    <button
+      type="button"
+      class="button"
+      @click="complete"
+    >
+      Отлично, я жду!
+    </button>
+  </dialog>
 </template>
 <script setup>
 import { computed, ref } from "vue";
+import { storeToRefs } from "pinia";
+import { useRouter } from "vue-router";
 import AppCounter from "@/common/components/AppCounter.vue";
-import { pizzas, extras, total, updatePizza } from "@/mocks/cart";
-import cola from "@/assets/img/cola.svg";
-import potato from "@/assets/img/potato.svg";
-import sauce from "@/assets/img/sauce.svg";
+import PizzaProduct from "@/common/components/PizzaProduct.vue";
+import images from "@/common/data/miscImages";
+import { useCartStore } from "@/stores/cart";
+import { usePizzaStore } from "@/stores/pizza";
+import { useProfileStore } from "@/stores/profile";
 
-const images = { cola, potato, sauce };
-const delivery = ref("1");
-const address = { street: "Невский пр.", house: "22", apartment: "46" };
-
-const isSavedAddress = computed(() => delivery.value === "3");
-const deliveryName = computed(() =>
-  isSavedAddress.value ? "Дом" : "Новый адрес",
+const router = useRouter();
+const cart = useCartStore();
+const draft = usePizzaStore();
+const profile = useProfileStore();
+const { total, summary } = storeToRefs(cart);
+const pizzas = computed(() => summary.value.pizzas);
+const extras = computed(() => summary.value.extras);
+const confirmation = ref(null);
+const delivery = computed({
+  get: () => cart.addressId ?? (cart.address ? "new" : "pickup"),
+  set: (choice) => cart.selectDelivery(choice),
+});
+const address = computed(() =>
+  cart.addressId
+    ? profile.addresses.find((item) => item.id === cart.addressId)
+    : cart.address,
 );
-const displayAddress = computed(() => (isSavedAddress.value ? address : {}));
+const deliveryName = computed(() =>
+  cart.addressId ? address.value?.name : "Новый адрес",
+);
+function extraPrice({ price, quantity }) {
+  return quantity ? price * quantity + " ₽" : price + " ₽/шт.";
+}
+function edit(pizza) {
+  draft.edit(pizza);
+  router.push("/");
+}
+function confirmOrder() {
+  if (!cart.total || !cart.phone) return;
+  if (address.value && (!address.value.street || !address.value.building))
+    return;
+  confirmation.value.showModal();
+}
+function complete() {
+  confirmation.value.close();
+  if (profile.isLoggedIn) profile.recordOrder(cart.snapshot(address.value));
+  cart.$reset();
+  draft.$reset();
+  router.push(profile.isLoggedIn ? "/orders" : "/");
+}
 </script>
-
 <style lang="scss" scoped>
 @use "@/assets/scss/ds-system/ds";
 @use "@/assets/scss/mixins/mixins";
@@ -564,5 +623,33 @@ const displayAddress = computed(() => (isSavedAddress.value ? address : {}));
     min-width: 0;
     margin-right: auto;
   }
+}
+
+.popup {
+  position: fixed;
+  width: min(420px, calc(100% - 32px));
+  border: 0;
+  margin: auto;
+  padding: 52px 32px;
+  text-align: center;
+  box-shadow: ds.$shadow-light;
+  background: ds.$white url("@/assets/img/filling/ananas.svg") 12px 12px / 40px
+    no-repeat;
+  .button {
+    margin: 24px auto 0;
+    padding: 16px 30px;
+  }
+  &::backdrop {
+    background: rgba(ds.$black, 0.35);
+  }
+}
+.popup__close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  font-size: 30px;
 }
 </style>

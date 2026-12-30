@@ -9,7 +9,8 @@
     <div class="sign-form__title">
       <h1 class="title title--small">Авторизуйтесь на сайте</h1>
     </div>
-    <form @submit.prevent>
+    <form @submit.prevent="login">
+      <p>Учебный вход без сервера. Используйте вымышленные данные.</p>
       <div class="sign-form__input">
         <label class="input">
           <span>E-mail</span>
@@ -17,7 +18,7 @@
             type="email"
             name="email"
             required
-            autocomplete="username"
+            autocomplete="off"
             placeholder="example@mail.ru"
           />
         </label>
@@ -30,7 +31,7 @@
             type="password"
             name="pass"
             required
-            autocomplete="current-password"
+            autocomplete="off"
             placeholder="***********"
           />
         </label>
@@ -39,12 +40,31 @@
         type="submit"
         class="button"
       >
-        Авторизоваться
+        Войти в демопрофиль
       </button>
     </form>
   </main>
 </template>
 
+<script setup>
+import { useRouter } from "vue-router";
+import { useCartStore } from "@/stores/cart";
+import { useProfileStore } from "@/stores/profile";
+import { demoProfile } from "@/mocks/cart";
+
+const router = useRouter();
+const profile = useProfileStore();
+const cart = useCartStore();
+function login(event) {
+  const form = event.currentTarget;
+  if (!form.checkValidity()) return;
+  const { user, addresses, orders } = demoProfile(form.elements.email.value);
+  profile.startDemo(user, addresses, orders);
+  if (!cart.phone) cart.phone = user.phone;
+  form.reset();
+  router.push("/");
+}
+</script>
 <style lang="scss" scoped>
 @use "@/assets/scss/ds-system/ds";
 @use "@/assets/scss/mixins/mixins";

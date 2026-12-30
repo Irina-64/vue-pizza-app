@@ -17,15 +17,15 @@
       <RouterLink
         to="/cart"
         :aria-label="cartLabel"
-        >{{ total }} ₽</RouterLink
+        >{{ cart.total }} ₽</RouterLink
       >
     </div>
     <div class="header__user">
-      <template v-if="$route.name !== 'home'">
+      <template v-if="profile.isLoggedIn">
         <RouterLink
           class="header__profile"
           to="/profile"
-          aria-label="Василий Ложкин"
+          :aria-label="profile.user.name"
         >
           <picture>
             <source
@@ -43,11 +43,12 @@
               height="32"
             />
           </picture>
-          <span>Василий Ложкин</span>
+          <span>{{ profile.user.name }}</span>
         </RouterLink>
         <RouterLink
           to="/"
           class="header__logout"
+          @click="logout"
           >Выйти</RouterLink
         >
       </template>
@@ -63,9 +64,18 @@
 
 <script setup>
 import { computed } from "vue";
-import { total } from "@/mocks/cart";
+import { useCartStore } from "@/stores/cart";
+import { useProfileStore } from "@/stores/profile";
+const cart = useCartStore();
+const profile = useProfileStore();
 
-const cartLabel = computed(() => `Корзина, ${total.value} ₽`);
+const cartLabel = computed(() => `Корзина, ${cart.total} ₽`);
+
+function logout() {
+  profile.$reset();
+  cart.phone = "";
+  cart.selectDelivery("pickup");
+}
 </script>
 <style lang="scss" scoped>
 @use "@/assets/scss/ds-system/ds";
