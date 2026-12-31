@@ -37,3 +37,29 @@ it("обновляет доступные имена при изменении �
     counter.findAll("button").map((button) => button.attributes("aria-label")),
   ).toEqual(["Уменьшить количество соусов", "Увеличить количество соусов"]);
 });
+
+it.each([
+  [0, "minus"],
+  [3, "plus"],
+])(
+  "при значении %i блокирует кнопку %s и не отправляет событие",
+  async (modelValue, action) => {
+    const counter = mount(AppCounter, {
+      props: { label: "порций", modelValue, max: 3 },
+    });
+    const button = counter.get(".counter__button--" + action);
+    expect(button.element.disabled).toBe(true);
+    await button.trigger("click");
+    expect(counter.emitted("update:modelValue")).toBeUndefined();
+    counter.unmount();
+  },
+);
+
+it("сообщает родителю о снятии последней порции числом 0", async () => {
+  const counter = mount(AppCounter, {
+    props: { label: "порций", modelValue: 1 },
+  });
+  await counter.get(".counter__button--minus").trigger("click");
+  expect(counter.emitted("update:modelValue")).toEqual([[0]]);
+  counter.unmount();
+});

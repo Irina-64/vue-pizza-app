@@ -1,4 +1,5 @@
-import { mount } from "@vue/test-utils";
+import AppCounter from "@/common/components/AppCounter.vue";
+import { mount, shallowMount } from "@vue/test-utils";
 import { expect, it } from "vitest";
 import DoughSelector from "../DoughSelector.vue";
 import DiameterSelector from "../DiameterSelector.vue";
@@ -84,4 +85,23 @@ it("анимирует только новую порцию и сохраняе�
   expect(layers()[0].element).toBe(original[0]);
   expect(layers()[1].element).toBe(original[1]);
   pizza.unmount();
+});
+
+it("передаёт ID второй строки и игнорирует повтор текущего количества", () => {
+  const selector = shallowMount(IngredientsSelector, {
+    props: {
+      items: [item, { id: 17, value: "onion", name: "Лук", quantity: 1 }],
+    },
+  });
+  const counter = selector.findAllComponents(AppCounter)[1];
+  expect(counter.props()).toMatchObject({ modelValue: 1, max: 3 });
+  counter.vm.$emit("update:modelValue", 1);
+  expect(selector.emitted("add")).toBeUndefined();
+  expect(selector.emitted("remove")).toBeUndefined();
+
+  counter.vm.$emit("update:modelValue", 2);
+  expect(selector.emitted("add")).toEqual([[17]]);
+  counter.vm.$emit("update:modelValue", 0);
+  expect(selector.emitted("remove")).toEqual([[17]]);
+  selector.unmount();
 });
