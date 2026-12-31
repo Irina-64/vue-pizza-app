@@ -43,7 +43,14 @@
         Повторить загрузку
       </button>
     </div>
-    <RouterView />
+    <RouterView v-slot="{ Component }">
+      <div
+        :key="route.path"
+        class="route-page"
+      >
+        <component :is="Component" />
+      </div>
+    </RouterView>
   </component>
 </template>
 <script setup>
@@ -81,6 +88,23 @@ watch(
 </script>
 <style lang="scss">
 @use "@/assets/scss/app";
+
+.route-page {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .route-page {
+    animation: slide-in 180ms ease-out;
+  }
+}
+@keyframes slide-in {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
 
 .catalog-status {
   margin: 3rem auto;

@@ -200,35 +200,43 @@
       </div>
     </section>
   </form>
-  <dialog
-    ref="confirmation"
-    class="popup"
-    aria-labelledby="thanks"
-    @cancel.prevent="complete"
+  <Transition
+    name="fade"
+    @enter="showConfirmation"
+    @after-leave="complete"
   >
-    <button
-      type="button"
-      class="popup__close"
-      aria-label="Закрыть"
-      @click="complete"
+    <dialog
+      v-show="confirmed"
+      ref="confirmation"
+      class="popup"
+      aria-labelledby="thanks"
+      @cancel.prevent="confirmed = false"
+      @keydown.esc.prevent="confirmed = false"
     >
-      ×
-    </button>
-    <h2
-      id="thanks"
-      class="title"
-    >
-      Спасибо за заказ
-    </h2>
-    <p>Спасибо, что выбрали нашу пиццерию!</p>
-    <button
-      type="button"
-      class="button"
-      @click="complete"
-    >
-      Отлично, я жду!
-    </button>
-  </dialog>
+      <button
+        type="button"
+        class="popup__close"
+        aria-label="Закрыть"
+        @click="confirmed = false"
+      >
+        ×
+      </button>
+      <h2
+        id="thanks"
+        class="title"
+      >
+        Спасибо за заказ
+      </h2>
+      <p>Спасибо, что выбрали нашу пиццерию!</p>
+      <button
+        type="button"
+        class="button"
+        @click="confirmed = false"
+      >
+        Отлично, я жду!
+      </button>
+    </dialog>
+  </Transition>
 </template>
 <script setup>
 import { computed, ref } from "vue";
@@ -243,13 +251,14 @@ import { useProfileStore } from "@/stores/profile";
 
 const router = useRouter();
 const cart = useCartStore();
-onBeforeRouteLeave(() => !cart.sending);
 const draft = usePizzaStore();
 const profile = useProfileStore();
 const { total, summary } = storeToRefs(cart);
 const pizzas = computed(() => summary.value.pizzas);
 const extras = computed(() => summary.value.extras);
 const confirmation = ref(null);
+const confirmed = ref(false);
+onBeforeRouteLeave(() => !cart.sending && !confirmation.value?.open);
 const delivery = computed({
   get: () => cart.addressId ?? (cart.address ? "new" : "pickup"),
   set: (choice) => cart.selectDelivery(choice),
@@ -273,7 +282,10 @@ async function confirmOrder() {
   if (!cart.total || !cart.phone) return;
   if (address.value && (!address.value.street || !address.value.building))
     return;
-  if (await cart.checkout(address.value)) confirmation.value?.showModal();
+  if (await cart.checkout(address.value)) confirmed.value = true;
+}
+function showConfirmation(dialog) {
+  dialog.showModal();
 }
 function complete() {
   confirmation.value.close();
@@ -634,6 +646,22 @@ function complete() {
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .fade-enter-active,
+  .fade-leave-active {
+    transition: opacity 180ms ease;
+    &::backdrop {
+      transition: opacity 180ms ease;
+    }
+  }
+  .fade-enter-from,
+  .fade-leave-to {
+    opacity: 0;
+    &::backdrop {
+      opacity: 0;
+    }
+  }
+}
 .popup {
   position: fixed;
   width: min(420px, calc(100% - 32px));
