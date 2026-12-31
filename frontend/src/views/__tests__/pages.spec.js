@@ -28,7 +28,9 @@ async function openPage(path) {
   const pinia = setActivePinia(withCatalog());
   const router = createRouter({ history: createMemoryHistory(), routes });
   await router.push(path);
-  const app = mount(App, { global: { plugins: [pinia, router] } });
+  const app = mount(App, {
+    global: { plugins: [pinia, router], stubs: { transition: false } },
+  });
   async function navigate(trigger) {
     const done = new Promise((resolve) => {
       const stop = router.afterEach(() => {
@@ -102,22 +104,36 @@ it("переносит пиццу в корзину, редактирует её
   app.unmount();
 });
 
-it("закрывает гостевой заказ без записи в историю", async () => {
-  const { app, router, navigate, profile, cart } = await openPage("/");
-  await cook(app, navigate);
-  expect(app.find(".cart-form__address").exists()).toBe(false);
-  const dialog = mockDialog(app);
-  await app.get('[name="tel"]').setValue("123");
-  await app.get(".layout-form").trigger("submit");
-  await flushPromises();
-  expect(orderService.create).not.toHaveBeenCalled();
-  expect(dialog.hasAttribute("open")).toBe(true);
-  await navigate(() => app.get(".popup__close").trigger("click"));
-  expect(router.currentRoute.value.path).toBe("/");
-  expect(profile.orders).toHaveLength(0);
-  expect(cart.total).toBe(0);
-  app.unmount();
-});
+it.each(["крестик", "Escape", "cancel"])(
+  "закрывает гостевой заказ без записи в историю (%s)",
+  async (method) => {
+    const { app, router, navigate, profile, cart } = await openPage("/");
+    await cook(app, navigate);
+    expect(app.find(".cart-form__address").exists()).toBe(false);
+    const dialog = mockDialog(app);
+    await app.get('[name="tel"]').setValue("123");
+    await app.get(".layout-form").trigger("submit");
+    await flushPromises();
+    expect(orderService.create).not.toHaveBeenCalled();
+    expect(dialog.hasAttribute("open")).toBe(true);
+    expect(dialog.classList.contains("fade-enter-active")).toBe(true);
+    await navigate(async () => {
+      if (method === "cancel") await app.get("dialog").trigger("cancel");
+      else if (method === "Escape")
+        await app.get(".popup__close").trigger("keydown", { key: "Escape" });
+      else await app.get(".popup__close").trigger("click");
+      expect(dialog.classList.contains("fade-leave-active")).toBe(true);
+      expect(dialog.open).toBe(true);
+      expect(cart.total).toBe(832);
+      expect(router.currentRoute.value.path).toBe("/cart");
+    });
+    expect(dialog.open).toBe(false);
+    expect(router.currentRoute.value.path).toBe("/");
+    expect(profile.orders).toHaveLength(0);
+    expect(cart.total).toBe(0);
+    app.unmount();
+  },
+);
 
 it("открывает кабинет после входа, оформляет и повторяет заказ", async () => {
   vi.spyOn(authService, "login").mockResolvedValue("test");

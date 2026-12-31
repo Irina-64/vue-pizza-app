@@ -5,21 +5,19 @@
     :class="'pizza--foundation--' + foundation"
     @drop="emit('add', $event)"
   >
-    <div class="pizza__wrapper">
+    <TransitionGroup
+      tag="div"
+      name="portion"
+      class="pizza__wrapper"
+    >
       <div
-        v-for="ingredient in fillings"
-        :key="ingredient.id"
+        v-for="portion in portions"
+        :key="portion.key"
         class="pizza__filling"
-        :style="fillingStyle(ingredient)"
-        :class="[
-          'pizza__filling--' + ingredient.value,
-          {
-            'pizza__filling--second': ingredient.quantity === 2,
-            'pizza__filling--third': ingredient.quantity === 3,
-          },
-        ]"
+        :class="'pizza__filling--' + portion.value"
+        :style="portion.style"
       />
-    </div>
+    </TransitionGroup>
   </AppDrop>
 </template>
 
@@ -41,11 +39,19 @@ const baseStyle = computed(() => ({
   backgroundImage:
     "url(/api/public/img/foundation/" + foundation.value + ".svg)",
 }));
-function fillingStyle(item) {
-  return {
-    backgroundImage: "url(/api/public/img/filling-big/" + item.value + ".svg)",
-  };
-}
+const angles = [0, 45, -45];
+const portions = computed(() =>
+  props.fillings.flatMap(({ id, value, quantity }) =>
+    angles.slice(0, quantity).map((angle) => ({
+      key: id + ":" + angle,
+      value,
+      style: {
+        backgroundImage: "url(/api/public/img/filling-big/" + value + ".svg)",
+        transform: "rotate(" + angle + "deg)",
+      },
+    })),
+  ),
+);
 </script>
 
 <style lang="scss" scoped>
@@ -80,61 +86,17 @@ function fillingStyle(item) {
   background-repeat: no-repeat;
   background-position: center;
   background-size: 100%;
-
-  &::before,
-  &::after {
-    display: none;
-
-    position: absolute;
-    top: 0;
-    left: 0;
-
-    width: 100%;
-    height: 100%;
-
-    content: "";
-
-    background-image: inherit;
-  }
-
-  &--second {
-    &::before {
-      display: block;
-
-      transform: rotate(45deg);
-    }
-  }
-
-  &--third {
-    &::before {
-      display: block;
-
-      transform: rotate(45deg);
-    }
-
-    &::after {
-      display: block;
-
-      transform: rotate(-45deg);
-    }
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pizza__filling,
-  .pizza__filling::before,
-  .pizza__filling::after {
-    animation: place-filling 180ms ease-out;
+  .portion-enter-active {
+    transition:
+      opacity 180ms ease-out,
+      scale 180ms ease-out;
   }
-}
-@keyframes place-filling {
-  from {
+  .portion-enter-from {
     opacity: 0;
-    scale: 1.12;
-  }
-  to {
-    opacity: 1;
-    scale: 1;
+    scale: 1.15;
   }
 }
 </style>

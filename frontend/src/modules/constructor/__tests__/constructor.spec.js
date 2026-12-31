@@ -59,7 +59,29 @@ it("переносит ингредиент из списка на основу 
     fillings: [{ ...item, quantity: 2 }],
   });
   expect(pizza.classes()).toContain("pizza--foundation--big-creamy");
-  expect(pizza.get(".pizza__filling--mushrooms").classes()).toContain(
-    "pizza__filling--second",
-  );
+  const layers = pizza.findAll(".pizza__filling--mushrooms");
+  expect(layers).toHaveLength(2);
+  expect(layers[1].element.style.transform).toBe("rotate(45deg)");
+});
+
+it("анимирует только новую порцию и сохраняет первые две при удалении третьей", async () => {
+  const pizza = mount(PizzaConstructor, {
+    props: {
+      dough: "light",
+      sauce: "tomato",
+      fillings: [{ ...item, quantity: 2 }],
+    },
+    global: { stubs: { "transition-group": false } },
+  });
+  const layers = () => pizza.findAll(".pizza__filling");
+  const original = layers().map((layer) => layer.element);
+  await pizza.setProps({ fillings: [{ ...item, quantity: 3 }] });
+  expect(layers()).toHaveLength(3);
+  expect(pizza.findAll(".portion-enter-from")).toHaveLength(1);
+  expect(layers()[2].classes()).toContain("portion-enter-from");
+  expect(layers()[2].element.style.transform).toBe("rotate(-45deg)");
+  await pizza.setProps({ fillings: [{ ...item, quantity: 2 }] });
+  expect(layers()[0].element).toBe(original[0]);
+  expect(layers()[1].element).toBe(original[1]);
+  pizza.unmount();
 });
