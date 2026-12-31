@@ -58,3 +58,25 @@ it("одинаково считает пиццы и товары в корзин
   expect(profile.history[0].pizzas[0].price).toBe(832);
   expect(profile.history[0].extras[0].price).toBe(56);
 });
+
+it("сопоставляет порции со всем каталогом по ID и обнуляет только удалённую начинку", () => {
+  const pinia = withCatalog();
+  const pizza = usePizzaStore(pinia);
+  const data = useDataStore(pinia);
+  pizza.ingredients = [
+    { ingredientId: 3, quantity: 2 },
+    { ingredientId: 1, quantity: 1 },
+  ];
+
+  const quantities = () =>
+    Object.fromEntries(
+      pizza.ingredientItems.map(({ id, quantity }) => [id, quantity]),
+    );
+  const empty = Object.fromEntries(data.ingredients.map(({ id }) => [id, 0]));
+  expect(quantities()).toEqual({ ...empty, 1: 1, 3: 2 });
+
+  pizza.changeIngredient(1, -1);
+  expect(quantities()).toEqual({ ...empty, 3: 2 });
+  pizza.$reset();
+  expect(quantities()).toEqual(empty);
+});
